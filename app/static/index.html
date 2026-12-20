@@ -3,183 +3,604 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareerCopilot Agent</title>
+  <title>CareerCopilot</title>
   <style>
     :root {
       --bg: #ffffff;
-      --bg-sb: #f9f9f8;
-      --bg-hover: #efefed;
-      --bg-subtle: #f4f4f2;
-      --border: #e6e6e3;
-      --border-strong: #d4d4cf;
-      --text: #1a1a18;
-      --text-sec: #52524c;
-      --text-muted: #84847c;
-      --accent: #18181b;
+      --bg-sb: #fafaf9;
+      --bg-subtle: #f5f5f4;
+      --bg-hover: #efefec;
+      --border: #e7e5e4;
+      --border-strong: #d6d3d1;
+      --text: #1c1917;
+      --text-sec: #57534e;
+      --text-muted: #78716c;
+      --ink: #18181b;
+      --ink-hover: #27272a;
       --green: #15803d;
       --green-bg: #f0fdf4;
+      --green-bd: #bbf7d0;
       --amber: #b45309;
       --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
       --red: #b91c1c;
       --red-bg: #fef2f2;
+      --red-bd: #fecaca;
       --blue: #1d4ed8;
       --blue-bg: #eff6ff;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --blue-bd: #bfdbfe;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.045);
     }
+
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
-    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); display: flex; overflow: hidden; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    /* 左侧边栏 */
-    .sidebar { width: 248px; background: var(--bg-sb); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
-    .sb-head { padding: 16px 14px 12px; display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14.5px; }
-    .logo-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
-    .nav-list { padding: 4px 10px; display: flex; flex-direction: column; gap: 3px; }
-    .nav-item { height: 36px; padding: 0 11px; border-radius: 8px; display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-sec); cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; }
+    /* ========== 左侧极简导航边栏 ========== */
+    .sidebar {
+      width: 256px;
+      background: var(--bg-sb);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sb-head {
+      height: 54px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: -0.015em;
+    }
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .nav-list {
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-item {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sec);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-item svg { opacity: 0.72; flex-shrink: 0; }
     .nav-item:hover { background: var(--bg-hover); color: var(--text); }
     .nav-item.active { background: var(--bg-hover); color: var(--text); font-weight: 600; }
+    .nav-item.active svg { opacity: 1; }
+
     .sb-divider { height: 1px; background: var(--border); margin: 12px 14px; }
-    .profile-box { padding: 0 14px; font-size: 12px; color: var(--text-sec); flex: 1; overflow-y: auto; }
-    .profile-title { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.02em; }
-    .tag-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .tag { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); color: var(--text-sec); font-family: var(--font-mono); }
-    .tag.weak { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
-    .tag.ok { background: var(--green-bg); border-color: #bbf7d0; color: var(--green); }
-    .tag.warn { background: var(--amber-bg); border-color: #fde68a; color: var(--amber); }
-    .sb-foot { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+
+    .profile-card {
+      margin: 0 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+    .mini-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 5px;
+    }
+    .tag-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      font-family: var(--font-mono);
+    }
+    .tag.ok { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+    .tag.warn { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+    .tag.weak { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+
+    .sb-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-sec);
+    }
+    .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
     .sb-foot a { color: var(--text-sec); text-decoration: none; }
     .sb-foot a:hover { color: var(--text); }
 
-    /* 右侧主视图 */
+    /* ========== 主工作区 ========== */
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
     .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
     .view.active { display: flex; }
-    .view-head { height: 52px; padding: 0 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .view-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; }
-    .mono-sub { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .view-head {
+      height: 54px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .view-head-left { display: flex; align-items: center; gap: 10px; }
+    .view-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .head-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .mono-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
 
-    /* ===== 视图 1：主 Agent 对话（真 SSE 商业级体验） ===== */
-    .chat-scroll { flex: 1; overflow-y: auto; padding: 16px 24px 32px; }
-    .chat-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    /* 通用按钮与表单 */
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.12s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: var(--ink-hover); }
+    .btn-light { background: var(--bg); border-color: var(--border-strong); color: var(--text); }
+    .btn-light:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+
+    .field {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.12s, box-shadow 0.12s;
+    }
+    .field:focus { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24,24,27,0.07); }
+    textarea.field { min-height: 108px; resize: vertical; line-height: 1.55; }
+
+    /* ========== 视图 1：智能体对话（Claude / Perplexity 质感 + 真 SSE） ========== */
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 18px 24px 36px; }
+    .chat-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
     .welcome { margin: 9vh auto 0; max-width: 680px; text-align: center; }
-    .welcome h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 8px; }
-    .welcome p { font-size: 14px; color: var(--text-muted); margin: 0 0 26px; }
-    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: left; }
-    .preset-card { padding: 13px 15px; border: 1px solid var(--border); border-radius: 11px; cursor: pointer; transition: all 0.14s; background: var(--bg); }
-    .preset-card:hover { border-color: var(--border-strong); background: var(--bg-sb); transform: translateY(-1px); }
-    .preset-card b { display: block; font-size: 13px; margin-bottom: 3px; }
-    .preset-card span { font-size: 12px; color: var(--text-muted); }
+    .welcome h1 { font-size: 27px; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 8px; }
+    .welcome p { font-size: 14px; color: var(--text-muted); margin: 0 0 28px; line-height: 1.6; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; text-align: left; }
+    .preset-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-card:hover { border-color: var(--border-strong); background: var(--bg-sb); transform: translateY(-1px); box-shadow: var(--shadow-xs); }
+    .preset-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .preset-top b { font-size: 13.5px; font-weight: 600; }
+    .preset-badge { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px; }
+    .preset-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
 
     .turn-user { display: flex; justify-content: flex-end; }
-    .user-bubble { max-width: 78%; background: var(--bg-subtle); padding: 10px 15px; border-radius: 16px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
-    .turn-agent { display: flex; gap: 12px; align-items: flex-start; }
-    .avatar { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; flex-shrink: 0; font-size: 11px; font-weight: 700; margin-top: 2px; }
-    .agent-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .user-bubble {
+      max-width: 78%;
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .turn-agent { display: flex; gap: 13px; align-items: flex-start; }
+    .agent-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .agent-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 11px; }
 
-    /* LangGraph 实时规划与执行轨迹折叠条 */
-    .trace-box { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-sb); overflow: hidden; font-size: 12.5px; }
-    .trace-head { width: 100%; padding: 8px 12px; border: none; background: transparent; display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--text-sec); font-size: 12.5px; }
+    /* LangGraph 实时步骤折叠卡片 */
+    .trace-box {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg-sb);
+      overflow: hidden;
+    }
+    .trace-head {
+      width: 100%;
+      padding: 9px 13px;
+      border: none;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
     .trace-head:hover { background: var(--bg-hover); }
-    .trace-left { display: flex; align-items: center; gap: 8px; }
-    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite ease-in-out; }
-    @keyframes pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
-    .trace-body { border-top: 1px solid var(--border); padding: 10px 14px; background: var(--bg); display: none; flex-direction: column; gap: 7px; }
+    .trace-left { display: flex; align-items: center; gap: 9px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: pulse 1.15s infinite ease-in-out; }
+    @keyframes pulse { 0%,100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+    .trace-body {
+      border-top: 1px solid var(--border);
+      padding: 11px 14px;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
     .trace-box.open .trace-body { display: flex; }
-    .plan-step { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-sec); }
-    .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); margin-top: 6px; flex-shrink: 0; }
-    .step-dot.done { background: var(--green); }
-    .step-code { font-family: var(--font-mono); font-size: 11px; background: var(--bg-sb); border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; color: var(--text); }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+    }
+    .step-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      flex-shrink: 0;
+      font-size: 10px;
+      color: transparent;
+      transition: all 0.15s;
+    }
+    .step-item.done .step-icon {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .step-tool {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--text);
+      margin-left: 4px;
+    }
+    .step-ms { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-left: 6px; }
 
-    .md-body { font-size: 14.5px; line-height: 1.72; color: var(--text); }
-    .md-body p { margin: 0 0 8px; }
-    .md-body h3, .md-body h4 { margin: 12px 0 6px; font-size: 15px; }
-    .md-body ul, .md-body ol { margin: 4px 0 8px; padding-left: 20px; }
+    /* Markdown 与引用角标 */
+    .md-body { font-size: 14.5px; line-height: 1.75; color: var(--text); }
+    .md-body p { margin: 0 0 9px; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body h3, .md-body h4 { margin: 14px 0 6px; font-size: 15px; font-weight: 600; }
+    .md-body ul, .md-body ol { margin: 4px 0 9px; padding-left: 20px; }
+    .md-body li { margin-bottom: 3px; }
     .md-body code { font-family: var(--font-mono); font-size: 12.5px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
-    .cite-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .cite-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--bg-sb); border: 1px solid var(--border); color: var(--text-sec); font-family: var(--font-mono); }
-    .meta-foot { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .cite-sup {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 0 4px;
+      margin: 0 2px;
+      border-radius: 4px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      vertical-align: super;
+      line-height: 1.3;
+    }
 
+    .cite-cards { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cite-chip {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: var(--bg-sb);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: border-color 0.12s;
+    }
+    .cite-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .cite-preview {
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-sb);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-sec);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .meta-foot { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    /* 底部悬浮输入框 */
     .composer-wrap { padding: 8px 24px 16px; background: linear-gradient(to top, #fff 80%, rgba(255,255,255,0)); flex-shrink: 0; }
-    .composer-box { max-width: 780px; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 16px; padding: 10px 12px 10px 16px; display: flex; align-items: flex-end; gap: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
-    .composer-box textarea { flex: 1; border: none; outline: none; resize: none; font-family: var(--font-sans); font-size: 14.5px; line-height: 1.5; max-height: 130px; min-height: 24px; padding: 3px 0; }
-    .send-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
-    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .composer-box {
+      max-width: 780px;
+      margin: 0 auto;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 10px 12px 10px 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--bg);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+    .composer-box:focus-within { border-color: #a8a29e; }
+    .composer-box textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      max-height: 140px;
+      min-height: 24px;
+      padding: 3px 0;
+      background: transparent;
+      color: var(--text);
+    }
+    .send-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-circle:disabled { opacity: 0.3; cursor: not-allowed; }
+    .composer-foot {
+      max-width: 780px;
+      margin: 7px auto 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
 
-    /* ===== 通用业务页容器（匹配 / 面试 / 知识库 / 投递） ===== */
-    .page-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1100px; }
-    .card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--bg); margin-bottom: 16px; }
-    .card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
-    textarea.field, input.field, select.field { width: 100%; border: 1px solid var(--border-strong); border-radius: 7px; padding: 8px 10px; font-family: var(--font-sans); font-size: 13px; margin-bottom: 10px; outline: none; }
-    textarea.field { min-height: 110px; resize: vertical; }
-    .btn { height: 34px; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; }
-    .btn-dark { background: var(--accent); color: #fff; }
-    .btn-dark:disabled { opacity: 0.45; }
-    .btn-light { background: var(--bg); border-color: var(--border-strong); color: var(--text); }
-    .score-bar { height: 8px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; margin: 6px 0 12px; }
-    .score-fill { height: 100%; background: var(--accent); border-radius: 99px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-    th { background: var(--bg-sb); color: var(--text-sec); font-weight: 600; }
+    /* ========== 通用业务页 ========== */
+    .page-body { flex: 1; overflow-y: auto; padding: 20px 28px 36px; }
+    .container { max-width: 1120px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 18px;
+      background: var(--bg);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .card-title { margin: 0 0 12px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--bg-sb); }
+    .kpi-val { font-family: var(--font-mono); font-size: 22px; font-weight: 600; margin-top: 4px; }
+
+    /* 拖拽上传区 */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 9px;
+      padding: 14px;
+      text-align: center;
+      background: var(--bg-sb);
+      cursor: pointer;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      transition: all 0.14s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--ink); background: var(--bg-subtle); }
+
+    /* 匹配分进度条与 Diff 改写卡片 */
+    .score-hero { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+    .score-big { font-family: var(--font-mono); font-size: 38px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .sub-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .bar-track { height: 6px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--ink); border-radius: 99px; }
+    .diff-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .diff-head { padding: 8px 12px; background: var(--bg-sb); border-bottom: 1px solid var(--border); font-weight: 600; font-size: 12.5px; }
+    .diff-old { padding: 8px 12px; background: var(--red-bg); color: var(--red); border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .diff-new { padding: 9px 12px; background: var(--green-bg); color: var(--green); border-bottom: 1px solid var(--border); line-height: 1.55; }
+    .diff-why { padding: 8px 12px; background: var(--bg); color: var(--text-sec); font-size: 12px; }
+
+    /* 模拟面试聊天时间线 */
+    .iv-timeline { display: flex; flex-direction: column; gap: 14px; max-width: 820px; }
+    .iv-q-card { border: 1px solid var(--border); border-radius: 11px; padding: 15px 17px; background: var(--bg); }
+    .iv-q-card.followup { border-color: var(--amber-bd); background: var(--amber-bg); }
+    .iv-review { border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; background: var(--bg-sb); font-size: 13px; line-height: 1.6; }
+
+    /* 表格 */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    th { background: var(--bg-sb); color: var(--text-sec); font-weight: 600; font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+    .inline-select { height: 28px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 12px; background: var(--bg); }
+
+    /* RAG 三路对比卡片 */
+    .rag-col { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-sb); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .rag-col.best { border-color: var(--ink); background: var(--bg); box-shadow: var(--shadow-sm); }
+    .rag-chunk { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--bg); font-size: 12px; }
   </style>
 </head>
 <body>
   <aside class="sidebar">
     <div class="sb-head">
-      <div class="logo-mark">CC</div>
-      <span>CareerCopilot</span>
+      <div class="sb-brand">
+        <div class="logo-mark">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <span>CareerCopilot</span>
+      </div>
     </div>
+
     <nav class="nav-list">
-      <button class="nav-item active" id="nav-chat" onclick="switchView('chat')">智能体备考助手</button>
-      <button class="nav-item" id="nav-match" onclick="switchView('match')">简历与 JD 匹配</button>
-      <button class="nav-item" id="nav-interview" onclick="switchView('interview')">压力模拟面试间</button>
-      <button class="nav-item" id="nav-kb" onclick="switchView('kb')">Hybrid RAG 知识库</button>
-      <button class="nav-item" id="nav-apps" onclick="switchView('apps')">投递进度漏斗</button>
+      <button class="nav-item active" id="nav-chat" onclick="switchView('chat')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        智能体备考助手
+      </button>
+      <button class="nav-item" id="nav-match" onclick="switchView('match')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        简历与 JD 匹配
+      </button>
+      <button class="nav-item" id="nav-interview" onclick="switchView('interview')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        压力模拟面试间
+      </button>
+      <button class="nav-item" id="nav-kb" onclick="switchView('kb')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Hybrid RAG 知识库
+      </button>
+      <button class="nav-item" id="nav-apps" onclick="switchView('apps')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        投递进度漏斗
+      </button>
     </nav>
+
     <div class="sb-divider"></div>
-    <div class="profile-box">
-      <div class="profile-title">长期用户画像（跨会话记忆）</div>
-      <div id="profileRole" style="font-weight:600;margin-bottom:8px;">加载中...</div>
-      <div class="profile-title">已识别技能</div>
-      <div class="tag-wrap" id="profileSkills"></div>
-      <div class="profile-title">历史薄弱知识点</div>
-      <div class="tag-wrap" id="profileWeak"></div>
+
+    <div class="profile-card">
+      <div>
+        <div class="mini-label">长期用户画像（跨会话记忆）</div>
+        <div id="profileRole" style="font-size:13px;font-weight:600;">大模型应用开发实习生</div>
+      </div>
+      <div>
+        <div class="mini-label">已识别技能树</div>
+        <div class="tag-wrap" id="profileSkills"><span class="mono-sub">上传简历自动同步</span></div>
+      </div>
+      <div>
+        <div class="mini-label">历史薄弱知识点</div>
+        <div class="tag-wrap" id="profileWeak"><span class="mono-sub">暂无记录</span></div>
+      </div>
     </div>
+
     <div class="sb-foot">
-      <span id="modelTag" class="mono-sub">...</span>
-      <a href="/docs" target="_blank">OpenAPI ↗</a>
+      <span class="status-pill"><span class="dot-live"></span><span id="modelTag">...</span></span>
+      <a href="/docs" target="_blank">OpenAPI</a>
     </div>
   </aside>
 
   <main class="main">
-    <!-- 1. 主 Agent 对话（真 SSE 流式） -->
+    <!-- ========== 1. 智能体备考助手（真 SSE 流式） ========== -->
     <section class="view active" id="view-chat">
       <div class="view-head">
-        <h2>智能体任务规划与备考助手（LangGraph + 真 SSE）</h2>
-        <button class="btn btn-light" style="height:28px;font-size:12px;" onclick="resetChat()">新对话</button>
+        <div class="view-head-left">
+          <h2>智能体任务规划与备考助手</h2>
+          <span class="head-pill">LangGraph StateGraph · SSE</span>
+        </div>
+        <button class="btn btn-light btn-sm" onclick="resetChat()">新建会话</button>
       </div>
       <div class="chat-scroll" id="chatScroll">
         <div class="chat-inner" id="chatInner">
           <div class="welcome" id="welcomeView">
             <h1>今天想推进哪一项求职准备？</h1>
-            <p>基于 LangGraph 规划-执行状态机与 Hybrid RAG 知识库，一句话自动串联投递查询、缺口分析与面经押题。</p>
+            <p>基于 LangGraph 规划-执行状态机与中文 Hybrid RAG 知识库，一句话自动串联投递查询、简历缺口分析与面经引用押题。</p>
             <div class="preset-grid">
-              <div class="preset-card" onclick="sendPreset('帮我准备明天字节跳动大模型应用实习的一面，结合我的简历和投递给出押题清单与复习计划')">
-                <b>一句话准备明天一面</b>
-                <span>自动串联：查投递 → 找简历缺口 → Hybrid RAG 查面经 → 定制押题</span>
+              <div class="preset-card" onclick="sendPreset('帮我准备明天字节跳动大模型应用实习的一面，查投递、分析简历缺口、检索高频面经并给出押题清单')">
+                <div class="preset-top"><b>一句话准备明天一面</b><span class="preset-badge">4 步规划</span></div>
+                <div class="preset-desc">串联查投递 → 简历缺口 → Hybrid RAG → 定制押题</div>
               </div>
               <div class="preset-card" onclick="sendPreset('为什么 RAG 需要 BM25 混合检索？RRF 公式里 k=60 有什么作用？')">
-                <b>面经知识库溯源问答</b>
-                <span>Hybrid RAG + Rerank 检索并附带原文 [1][2] 出处引用</span>
+                <div class="preset-top"><b>面经知识库溯源问答</b><span class="preset-badge">Hybrid RAG</span></div>
+                <div class="preset-desc">BM25 + Dense + RRF + Rerank 检索并标注 [1][2] 出处</div>
               </div>
-              <div class="preset-card" onclick="sendPreset('面试官问我 Function Calling 底层原理和 LangGraph 选型怎么答？')">
-                <b>Agent 架构高频考点速查</b>
-                <span>基于内置面经库给出结构化高分回答框架</span>
+              <div class="preset-card" onclick="sendPreset('面试官问我 Function Calling 底层工作原理和 LangGraph 选型怎么答？')">
+                <div class="preset-top"><b>Agent 架构高频考点</b><span class="preset-badge">面试速答</span></div>
+                <div class="preset-desc">基于内置面经库提炼结构化高分回答框架</div>
               </div>
-              <div class="preset-card" onclick="sendPreset('查一下我目前的投递进度，并告诉我接下来的跟进建议')">
-                <b>查询投递进度与建议</b>
-                <span>直接调度投递记录工具汇总当前面试安排</span>
+              <div class="preset-card" onclick="sendPreset('查一下我目前的投递进度，并给出接下来的跟进建议')">
+                <div class="preset-top"><b>投递状态与跟进建议</b><span class="preset-badge">Tool Call</span></div>
+                <div class="preset-desc">读取投递状态机汇总面试日程与待跟进项</div>
               </div>
             </div>
           </div>
@@ -187,120 +608,167 @@
       </div>
       <div class="composer-wrap">
         <div class="composer-box">
-          <textarea id="chatInput" rows="1" placeholder="输入复杂求职指令，如：帮我准备明天字节跳动的一面..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
-          <button class="send-btn" id="chatSendBtn" onclick="sendChat()">
+          <textarea id="chatInput" rows="1" placeholder="输入求职指令，例如：帮我准备明天字节跳动的一面..." oninput="autoGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <button class="send-circle" id="chatSendBtn" onclick="sendChat()" title="发送 (Enter)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
           </button>
         </div>
+        <div class="composer-foot">
+          <span id="chatFootInfo">LangGraph 短期记忆与长期用户画像已开启</span>
+          <span>Enter 发送 · Shift+Enter 换行</span>
+        </div>
       </div>
     </section>
 
-    <!-- 2. 简历与 JD 匹配 -->
+    <!-- ========== 2. 简历与 JD 匹配 ========== -->
     <section class="view" id="view-match">
-      <div class="view-head"><h2>简历解析与可解释三维匹配（硬技能 45% + 项目 35% + 加分项 20%）</h2></div>
+      <div class="view-head">
+        <div class="view-head-left">
+          <h2>简历解析与可解释三维匹配</h2>
+          <span class="head-pill">硬技能 45% · 项目 35% · 加分项 20%</span>
+        </div>
+      </div>
       <div class="page-body">
-        <div class="grid-2">
-          <div class="card">
-            <h3>1. 上传简历文件（PDF / DOCX / MD）或直接粘贴</h3>
-            <input type="file" id="resumeFile" accept=".pdf,.docx,.md,.txt" style="margin-bottom:8px;font-size:12.5px;" />
-            <button class="btn btn-light" onclick="uploadResumeFile()">上传文件并解析</button>
-            <div style="margin:10px 0 6px;font-size:12px;color:var(--text-muted);">或直接粘贴文本：</div>
-            <textarea class="field" id="resumeText" placeholder="粘贴你的简历正文...">个人项目：TicketFlow 高可靠行动型 AI 工单系统（Python、FastAPI、原生 Function Calling、PostgreSQL、Redis、Docker）。实现两级意图路由、HITL 二次确认与 Redis SETNX 幂等锁，52 条评测集端到端处置率 90.38% -> 96.15%，Token 降 24.2%。</textarea>
-            <button class="btn btn-dark" onclick="submitResumeText()">结构化解析简历</button>
-            <div id="resumeStatus" class="mono-sub" style="margin-top:8px;"></div>
-          </div>
-          <div class="card">
-            <h3>2. 录入目标岗位 JD</h3>
-            <input class="field" id="jdCompany" value="字节跳动" placeholder="公司名称" />
-            <input class="field" id="jdTitle" value="大模型应用开发实习生" placeholder="岗位名称" />
-            <textarea class="field" id="jdText" placeholder="粘贴岗位 JD...">职责：负责 AI Agent 编排与 RAG 知识库系统开发与评测优化。
+        <div class="container">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>1. 候选人简历</span><span class="mono-sub" id="resumeIdTag">未入库</span></div>
+              <div class="dropzone" id="dropzone" onclick="document.getElementById('resumeFile').click()">
+                <input type="file" id="resumeFile" accept=".pdf,.docx,.md,.txt" style="display:none;" onchange="uploadResumeFile()" />
+                点击选择或拖拽 <strong>PDF / DOCX / Markdown</strong> 简历文件（自动处理双栏 PDF 与 Word 表格）
+              </div>
+              <div class="mini-label">或直接粘贴简历文本</div>
+              <textarea class="field" id="resumeText" style="margin-bottom:10px;">个人项目：TicketFlow 高可靠行动型 AI 工单系统（Python、FastAPI、原生 Function Calling、PostgreSQL、Redis、Docker）。实现两级意图路由、HITL 二次确认与 Redis SETNX 幂等锁，52 条评测集端到端处置率 90.38% -> 96.15%，Token 降 24.2%。</textarea>
+              <button class="btn btn-dark" id="parseResBtn" onclick="submitResumeText()">结构化解析简历</button>
+              <div id="resumeStatus" class="mono-sub" style="margin-top:8px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>2. 目标岗位 JD</span><span class="mono-sub" id="jdIdTag">未入库</span></div>
+              <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+                <input class="field" id="jdCompany" value="字节跳动" placeholder="公司名称" />
+                <input class="field" id="jdTitle" value="大模型应用开发实习生" placeholder="岗位名称" />
+              </div>
+              <textarea class="field" id="jdText" style="min-height:142px;margin-bottom:10px;">职责：负责 AI Agent 编排与 RAG 知识库系统开发与评测优化。
 必备技能：Python、FastAPI、PostgreSQL、RAG、LangGraph、Function Calling。
 加分项：Redis、Docker、Rerank、评测闭环经验。</textarea>
-            <button class="btn btn-dark" onclick="submitJD()">解析并保存 JD</button>
-            <div id="jdStatus" class="mono-sub" style="margin-top:8px;"></div>
+              <button class="btn btn-dark" id="parseJdBtn" onclick="submitJD()">抽取岗位要求</button>
+              <div id="jdStatus" class="mono-sub" style="margin-top:8px;"></div>
+            </div>
           </div>
-        </div>
-        <div class="card" style="max-width:1100px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;">3. 匹配度诊断报告与 STAR 改写建议</h3>
-            <button class="btn btn-dark" id="matchBtn" onclick="runMatch()">运行三维匹配分析</button>
+
+          <div class="card">
+            <div class="card-title">
+              <span>3. 匹配度诊断报告与 STAR 改写对照</span>
+              <button class="btn btn-dark btn-sm" id="matchBtn" onclick="runMatch()">运行三维匹配分析</button>
+            </div>
+            <div id="matchResult" style="font-size:13px;color:var(--text-muted);">完成上方简历与 JD 解析后，点击“运行三维匹配分析”生成红/黄/绿缺口清单与 STAR 改写建议。</div>
           </div>
-          <div id="matchResult" style="font-size:13px;color:var(--text-muted);">请先完成上方简历与 JD 解析，再点击“运行三维匹配分析”。</div>
         </div>
       </div>
     </section>
 
-    <!-- 3. 压力模拟面试间 -->
+    <!-- ========== 3. 压力模拟面试间 ========== -->
     <section class="view" id="view-interview">
       <div class="view-head">
-        <h2>压力模拟面试间（LangGraph 条件追问子图 · 最多 2 轮深挖）</h2>
+        <div class="view-head-left">
+          <h2>压力模拟面试间</h2>
+          <span class="head-pill">LangGraph 条件追问子图 · 最多 2 轮深挖</span>
+        </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <select id="ivMode" class="field" style="margin:0;width:130px;height:30px;">
+          <select id="ivMode" class="inline-select">
             <option value="技术一面">技术一面</option>
             <option value="项目深挖">项目深挖</option>
             <option value="技术二面">技术二面</option>
           </select>
-          <button class="btn btn-dark" style="height:30px;" id="startIvBtn" onclick="startInterview()">开启新面试</button>
+          <button class="btn btn-dark btn-sm" id="startIvBtn" onclick="startInterview()">开启模拟面试</button>
         </div>
       </div>
-      <div class="page-body" style="max-width:860px;">
-        <div id="ivArea"><div class="card" style="color:var(--text-muted);">点击右上角“开启新面试”，系统将结合你的最新简历与目标 JD 出题，回答不够扎实将触发 LangGraph 子图深度追问。</div></div>
+      <div class="page-body">
+        <div class="iv-timeline" id="ivTimeline">
+          <div class="card" style="color:var(--text-muted);font-size:13.5px;">
+            点击右上角<strong>开启模拟面试</strong>，面试官将结合你的最新简历与目标岗位 JD 生成 4 道定制题目。若单题回答得分低于 75 分，LangGraph 子图将自动触发最多 2 轮压力追问，结束后生成复盘报告并把薄弱点自动回写长期画像。
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 4. Hybrid RAG 知识库 -->
+    <!-- ========== 4. Hybrid RAG 知识库与三路消融对比 ========== -->
     <section class="view" id="view-kb">
-      <div class="view-head"><h2>Hybrid RAG 求职知识库（BM25 + Dense + RRF + Rerank 对比实验）</h2></div>
-      <div class="page-body" style="max-width:1040px;">
-        <div class="card">
-          <h3>在线检索模式对比</h3>
-          <div style="display:flex;gap:8px;">
-            <input class="field" id="kbQuery" style="margin:0;flex:1;" value="Redis SETNX 怎么防重复退款？" />
-            <select class="field" id="kbMode" style="margin:0;width:180px;">
-              <option value="hybrid_rerank">hybrid_rerank (推荐)</option>
-              <option value="hybrid">hybrid (BM25+Dense RRF)</option>
-              <option value="dense">dense (纯向量基线)</option>
-              <option value="bm25">bm25 (纯关键词)</option>
-            </select>
-            <button class="btn btn-dark" onclick="searchKB()">检索对比</button>
-          </div>
-          <div id="kbResults" style="margin-top:12px;"></div>
+      <div class="view-head">
+        <div class="view-head-left">
+          <h2>Hybrid RAG 求职知识库</h2>
+          <span class="head-pill">jieba BM25 + Dense + RRF (k=60) + Rerank</span>
         </div>
-        <div class="card">
-          <h3>已索引面经文档（内置 5 篇高频面经，支持上传扩充）</h3>
-          <div id="kbDocsList" class="mono-sub"></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="file" id="kbUploadFile" accept=".md,.txt,.pdf,.docx" style="display:none;" onchange="uploadKBFile()" />
+          <button class="btn btn-light btn-sm" onclick="document.getElementById('kbUploadFile').click()">上传扩充文档</button>
+        </div>
+      </div>
+      <div class="page-body">
+        <div class="container">
+          <div class="card">
+            <div class="card-title"><span>在线检索与三路消融同屏对比</span><span class="mono-sub" id="kbDocSummary">加载中...</span></div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input class="field" id="kbQuery" style="flex:1;" value="Redis SETNX 怎么防重复退款？" onkeydown="if(event.key==='Enter') compareThreeModes()" />
+              <button class="btn btn-dark" onclick="compareThreeModes()">三路消融同屏对比</button>
+              <button class="btn btn-light" onclick="askKBWithCitations()">带引用问答</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+              <button class="btn btn-light btn-sm" onclick="quickKB('Redis SETNX 怎么防重复退款？')">SETNX 幂等锁</button>
+              <button class="btn btn-light btn-sm" onclick="quickKB('RRF 倒数排名融合公式 k=60 原理')">RRF k=60</button>
+              <button class="btn btn-light btn-sm" onclick="quickKB('FastAPI 全链路 trace_id 为什么用 ContextVar')">ContextVar</button>
+              <button class="btn btn-light btn-sm" onclick="quickKB('大模型总是胡编乱造怎么治理幻觉')">幻觉治理</button>
+            </div>
+            <div id="kbAskBox"></div>
+            <div id="kbCompareGrid" class="grid-3"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. 投递进度漏斗 -->
+    <!-- ========== 5. 投递进度漏斗 ========== -->
     <section class="view" id="view-apps">
-      <div class="view-head"><h2>投递状态机与漏斗管理</h2></div>
-      <div class="page-body" style="max-width:1040px;">
-        <div class="card">
-          <h3>新增投递记录</h3>
-          <div style="display:grid;grid-template-columns:1fr 1fr 140px 160px auto;gap:8px;">
-            <input class="field" id="appCompany" style="margin:0;" value="字节跳动" placeholder="公司" />
-            <input class="field" id="appTitle" style="margin:0;" value="大模型应用开发实习生" placeholder="岗位" />
-            <select class="field" id="appStatus" style="margin:0;">
-              <option value="applied">已投递</option>
-              <option value="written_test">笔试</option>
-              <option value="interview_1" selected>一面</option>
-              <option value="interview_2">二面</option>
-              <option value="offer">Offer</option>
-              <option value="rejected">已挂</option>
-            </select>
-            <input class="field" id="appTime" style="margin:0;" value="明天 15:00" placeholder="面试时间" />
-            <button class="btn btn-dark" onclick="createApp()">添加</button>
-          </div>
+      <div class="view-head">
+        <div class="view-head-left">
+          <h2>投递状态机与转化漏斗</h2>
+          <span class="head-pill">7 天未推进自动预警</span>
         </div>
-        <div class="card">
-          <div id="appStatsBar" class="mono-sub" style="margin-bottom:10px;"></div>
-          <table>
-            <thead><tr><th>公司</th><th>岗位</th><th>状态</th><th>面试时间</th><th>操作</th></tr></thead>
-            <tbody id="appTableBody"></tbody>
-          </table>
-          <div id="greetingBox" style="margin-top:12px;"></div>
+      </div>
+      <div class="page-body">
+        <div class="container">
+          <div class="kpi-grid" id="appKpiGrid">
+            <div class="kpi-card"><div class="mini-label">总投递数</div><div class="kpi-val">0</div></div>
+            <div class="kpi-card"><div class="mini-label">回复率</div><div class="kpi-val">0%</div></div>
+            <div class="kpi-card"><div class="mini-label">面试转化率</div><div class="kpi-val">0%</div></div>
+            <div class="kpi-card"><div class="mini-label">7 天待跟进</div><div class="kpi-val">0</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>新增投递记录</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 130px 150px auto;gap:8px;">
+              <input class="field" id="appCompany" value="字节跳动" placeholder="公司名称" />
+              <input class="field" id="appTitle" value="大模型应用开发实习生" placeholder="岗位名称" />
+              <select class="field" id="appStatus">
+                <option value="applied">已投递</option>
+                <option value="written_test">笔试</option>
+                <option value="interview_1" selected>一面</option>
+                <option value="interview_2">二面</option>
+                <option value="offer">Offer</option>
+                <option value="rejected">已挂</option>
+              </select>
+              <input class="field" id="appTime" value="明天 15:00" placeholder="面试时间" />
+              <button class="btn btn-dark" onclick="createApp()">添加记录</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <table>
+              <thead><tr><th>公司</th><th>岗位</th><th>状态（可直接修改）</th><th>面试时间</th><th>定制话术</th></tr></thead>
+              <tbody id="appTableBody"></tbody>
+            </table>
+          </div>
+          <div id="greetingBox"></div>
         </div>
       </div>
     </section>
@@ -311,13 +779,19 @@
     let latestJdId = null;
     let currentThreadId = null;
     let currentIvSessionId = null;
+    let lastCitationsMap = {};
+
+    function autoGrow(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+    }
 
     function switchView(name) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById('view-' + name).classList.add('active');
       document.getElementById('nav-' + name).classList.add('active');
-      if (name === 'kb') loadKBDocs();
+      if (name === 'kb') { loadKBDocs(); compareThreeModes(); }
       if (name === 'apps') loadApps();
     }
 
@@ -326,7 +800,10 @@
       const lines = esc.split('\n');
       let html = '', inUl = false;
       for (const raw of lines) {
-        let l = raw.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        let l = raw
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\[(\d+)\]/g, '<span class="cite-sup">[$1]</span>');
         if (/^###\s+/.test(l)) { if (inUl) { html += '</ul>'; inUl = false; } html += '<h4>' + l.replace(/^###\s+/, '') + '</h4>'; }
         else if (/^##\s+/.test(l)) { if (inUl) { html += '</ul>'; inUl = false; } html += '<h3>' + l.replace(/^##\s+/, '') + '</h3>'; }
         else if (/^\s*[-*]\s+/.test(l)) { if (!inUl) { html += '<ul>'; inUl = true; } html += '<li>' + l.replace(/^\s*[-*]\s+/, '') + '</li>'; }
@@ -340,7 +817,7 @@
       try {
         const p = await (await fetch('/api/v1/chat/profile')).json();
         document.getElementById('profileRole').textContent = p.target_role || '大模型应用开发实习生';
-        document.getElementById('profileSkills').innerHTML = (p.skills || []).slice(0, 10).map(s => `<span class="tag">${s}</span>`).join('') || '<span class="mono-sub">上传简历后自动同步</span>';
+        document.getElementById('profileSkills').innerHTML = (p.skills || []).slice(0, 12).map(s => `<span class="tag">${s}</span>`).join('') || '<span class="mono-sub">上传简历自动同步</span>';
         document.getElementById('profileWeak').innerHTML = (p.weak_points || []).map(w => `<span class="tag weak">${w}</span>`).join('') || '<span class="mono-sub">暂无记录</span>';
       } catch {}
     }
@@ -355,11 +832,26 @@
       sendChat();
     }
 
+    function toggleCitePreview(containerId, citeKey) {
+      const box = document.getElementById(containerId);
+      const cite = lastCitationsMap[citeKey];
+      if (!box || !cite) return;
+      if (box.dataset.active === citeKey) {
+        box.style.display = 'none';
+        box.dataset.active = '';
+      } else {
+        box.style.display = 'block';
+        box.dataset.active = citeKey;
+        box.textContent = `[${cite.rank}] ${cite.source} · ${cite.section_title}\n\n${cite.content}`;
+      }
+    }
+
     async function sendChat() {
       const input = document.getElementById('chatInput');
       const query = input.value.trim();
       if (!query) return;
       input.value = '';
+      input.style.height = 'auto';
       const w = document.getElementById('welcomeView');
       if (w) w.remove();
 
@@ -370,20 +862,24 @@
       uDiv.querySelector('.user-bubble').textContent = query;
       inner.appendChild(uDiv);
 
+      const uid = 'turn_' + Date.now();
       const aDiv = document.createElement('div');
       aDiv.className = 'turn-agent';
       aDiv.innerHTML = `
-        <div class="avatar">CC</div>
+        <div class="agent-avatar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+        </div>
         <div class="agent-col">
           <div class="trace-box open">
             <button class="trace-head" onclick="this.parentElement.classList.toggle('open')">
-              <span class="trace-left"><span class="pulse"></span><span class="t-label">LangGraph 正在拆解任务规划...</span></span>
-              <span>▾</span>
+              <span class="trace-left"><span class="pulse"></span><span class="t-label">LangGraph 正在拆解执行计划...</span></span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="trace-body"></div>
           </div>
           <div class="md-body"></div>
-          <div class="cite-list"></div>
+          <div class="cite-cards"></div>
+          <div class="cite-preview" id="cp-${uid}" style="display:none;"></div>
           <div class="meta-foot"></div>
         </div>`;
       inner.appendChild(aDiv);
@@ -416,23 +912,26 @@
           const frames = buffer.split('\n\n');
           buffer = frames.pop() || '';
           for (const frame of frames) {
-            const evMatch = frame.match(/^event:\s*(.+)$/m);
-            const dataMatch = frame.match(/^data:\s*(.+)$/m);
-            if (!evMatch || !dataMatch) continue;
-            const ev = evMatch[1].trim();
-            const payload = JSON.parse(dataMatch[1]);
+            const evM = frame.match(/^event:\s*(.+)$/m);
+            const dataM = frame.match(/^data:\s*(.+)$/m);
+            if (!evM || !dataM) continue;
+            const ev = evM[1].trim();
+            const payload = JSON.parse(dataM[1]);
 
             if (ev === 'plan') {
               currentThreadId = payload.thread_id;
-              tLabel.textContent = `已规划 ${payload.steps.length} 个执行步骤，正在调度工具...`;
-              traceBody.innerHTML = payload.steps.map((s, i) =>
-                `<div class="plan-step" id="step-${payload.trace_id}-${i+1}"><span class="step-dot"></span><div><strong>步骤 ${i+1}</strong> · ${s.description} <span class="step-code">${s.tool}</span></div></div>`
-              ).join('');
+              tLabel.textContent = `已规划 ${payload.steps.length} 个子步骤，正在依次执行...`;
+              traceBody.innerHTML = payload.steps.map((s, i) => `
+                <div class="step-item" id="${uid}-step-${i+1}">
+                  <span class="step-icon">✓</span>
+                  <div><span>${s.description}</span><span class="step-tool">${s.tool}</span><span class="step-ms"></span></div>
+                </div>`).join('');
             } else if (ev === 'tool_end') {
-              const row = document.createElement('div');
-              row.className = 'plan-step';
-              row.innerHTML = `<span class="step-dot done"></span><div>完成 <span class="step-code">${payload.tool}</span> (${payload.latency_ms}ms) · ${payload.ok ? '成功' : payload.error}</div>`;
-              traceBody.appendChild(row);
+              const stepEl = document.getElementById(`${uid}-step-${payload.step}`);
+              if (stepEl) {
+                stepEl.classList.add('done');
+                stepEl.querySelector('.step-ms').textContent = `${payload.latency_ms}ms`;
+              }
             } else if (ev === 'token') {
               accText += payload.delta;
               mdEl.innerHTML = renderMd(accText);
@@ -440,52 +939,73 @@
             } else if (ev === 'done') {
               pulse.style.animation = 'none';
               pulse.style.background = 'var(--green)';
-              tLabel.textContent = `LangGraph 执行完成 · TTFT ${payload.ttft_ms}ms · 总耗时 ${(payload.total_latency_ms/1000).toFixed(1)}s`;
+              tLabel.textContent = `执行完成 · ${(payload.total_latency_ms / 1000).toFixed(1)}s（点击展开规划与工具轨迹）`;
               aDiv.querySelector('.trace-box').classList.remove('open');
               const cites = payload.citations || [];
               if (cites.length) {
-                aDiv.querySelector('.cite-list').innerHTML = cites.map(c =>
-                  `<span class="cite-chip">[${c.rank}] ${c.source} · ${c.section_title}</span>`
-                ).join('');
+                aDiv.querySelector('.cite-cards').innerHTML = cites.map((c, idx) => {
+                  const key = `${uid}_c_${idx}`;
+                  lastCitationsMap[key] = c;
+                  return `<button class="cite-chip" onclick="toggleCitePreview('cp-${uid}','${key}')">[${c.rank}] ${c.section_title}</button>`;
+                }).join('');
               }
-              aDiv.querySelector('.meta-foot').textContent = `${payload.trace_id} · thread=${payload.thread_id}`;
+              aDiv.querySelector('.meta-foot').textContent = `${payload.trace_id} · thread=${payload.thread_id} · 点击上方引用标签可展开原文片段`;
               loadProfile();
             }
           }
         }
       } catch (e) {
-        mdEl.innerHTML = `<p style="color:var(--red);">流式连接异常：${e}</p>`;
+        mdEl.innerHTML = `<p style="color:var(--red);">流式请求失败：${e}</p>`;
       } finally {
         btn.disabled = false;
         scroll.scrollTop = scroll.scrollHeight;
       }
     }
 
+    /* ===== 简历拖拽与匹配 ===== */
+    const dz = document.getElementById('dropzone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault(); dz.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        document.getElementById('resumeFile').files = e.dataTransfer.files;
+        uploadResumeFile();
+      }
+    });
+
     async function uploadResumeFile() {
       const f = document.getElementById('resumeFile').files[0];
-      if (!f) return alert('请先选择一个 PDF / DOCX / MD 文件');
+      if (!f) return;
       const fd = new FormData();
       fd.append('file', f);
-      document.getElementById('resumeStatus').textContent = '解析中...';
-      const data = await (await fetch('/api/v1/resumes/upload', { method: 'POST', body: fd })).json();
+      document.getElementById('resumeStatus').textContent = `正在解析 ${f.name}...`;
+      const res = await fetch('/api/v1/resumes/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById('resumeStatus').textContent = data.detail || '解析失败'; return; }
       latestResumeId = data.resume_id;
-      document.getElementById('resumeStatus').textContent = `已入库 ${latestResumeId} · 识别技能: ${(data.profile?.skills || []).join(', ')}`;
+      document.getElementById('resumeIdTag').textContent = latestResumeId;
+      document.getElementById('resumeStatus').textContent = `解析成功 · 技能: ${(data.profile?.skills || []).join(', ')}`;
       loadProfile();
     }
 
     async function submitResumeText() {
-      document.getElementById('resumeStatus').textContent = '结构化抽取中...';
+      const btn = document.getElementById('parseResBtn');
+      btn.disabled = true; btn.textContent = '结构化抽取中...';
       const data = await (await fetch('/api/v1/resumes/text', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename: 'pasted_resume.md', raw_text: document.getElementById('resumeText').value })
       })).json();
+      btn.disabled = false; btn.textContent = '结构化解析简历';
       latestResumeId = data.resume_id;
-      document.getElementById('resumeStatus').textContent = `已入库 ${latestResumeId} · 技能: ${(data.profile?.skills || []).join(', ')}`;
+      document.getElementById('resumeIdTag').textContent = latestResumeId;
+      document.getElementById('resumeStatus').textContent = `解析成功 · 识别技能: ${(data.profile?.skills || []).join(', ')}`;
       loadProfile();
     }
 
     async function submitJD() {
-      document.getElementById('jdStatus').textContent = '解析 JD 中...';
+      const btn = document.getElementById('parseJdBtn');
+      btn.disabled = true; btn.textContent = '解析 JD 中...';
       const data = await (await fetch('/api/v1/jds', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -494,8 +1014,10 @@
           raw_text: document.getElementById('jdText').value
         })
       })).json();
+      btn.disabled = false; btn.textContent = '抽取岗位要求';
       latestJdId = data.jd_id;
-      document.getElementById('jdStatus').textContent = `已入库 ${latestJdId} · 必备: ${(data.requirement?.must_have_skills || []).join(', ')}`;
+      document.getElementById('jdIdTag').textContent = latestJdId;
+      document.getElementById('jdStatus').textContent = `必备技能: ${(data.requirement?.must_have_skills || []).join(', ')}`;
     }
 
     async function runMatch() {
@@ -508,26 +1030,34 @@
       })).json();
       btn.disabled = false; btn.textContent = '运行三维匹配分析';
 
-      const rewrites = (m.rewrite_suggestions || []).map(s => `
-        <div class="card" style="background:var(--bg-sb);margin-top:8px;">
-          <b>${s.project_name}</b>
-          <div style="font-size:12px;color:var(--text-muted);margin:4px 0;">原要点：${s.original_point}</div>
-          <div style="font-size:13px;color:var(--green);margin:4px 0;">改写后：${s.rewritten_point}</div>
-          <div style="font-size:12px;color:var(--text-sec);">原因：${s.reason}</div>
+      const diffs = (m.rewrite_suggestions || []).map(s => `
+        <div class="diff-card">
+          <div class="diff-head">${s.project_name} · STAR 改写建议</div>
+          <div class="diff-old">- ${s.original_point}</div>
+          <div class="diff-new">+ ${s.rewritten_point}</div>
+          <div class="diff-why">改写依据：${s.reason}</div>
         </div>`).join('');
 
       document.getElementById('matchResult').innerHTML = `
-        <div style="font-size:26px;font-weight:700;font-family:var(--font-mono);color:var(--text);">${m.total_score} <span style="font-size:13px;font-weight:400;color:var(--text-muted);">/ 100（硬技能 ${m.hard_skill_score} · 项目相关 ${m.project_relevance_score} · 加分项 ${m.nice_to_have_score}）</span></div>
-        <div class="score-bar"><div class="score-fill" style="width:${m.total_score}%"></div></div>
-        <div class="tag-wrap">
+        <div class="score-hero">
+          <span class="score-big">${m.total_score}</span>
+          <span class="mono-sub">/ 100 综合匹配度</span>
+        </div>
+        <div class="sub-bars">
+          <div><div class="mini-label">硬技能覆盖 (45%) · ${m.hard_skill_score}</div><div class="bar-track"><div class="bar-fill" style="width:${m.hard_skill_score}%"></div></div></div>
+          <div><div class="mini-label">项目相关性 (35%) · ${m.project_relevance_score}</div><div class="bar-track"><div class="bar-fill" style="width:${m.project_relevance_score}%"></div></div></div>
+          <div><div class="mini-label">加分项覆盖 (20%) · ${m.nice_to_have_score}</div><div class="bar-track"><div class="bar-fill" style="width:${m.nice_to_have_score}%"></div></div></div>
+        </div>
+        <div class="tag-wrap" style="margin-bottom:12px;">
           ${m.matched_skills.map(s => `<span class="tag ok">已具备: ${s}</span>`).join('')}
           ${m.missing_must_skills.map(s => `<span class="tag weak">硬性缺失: ${s}</span>`).join('')}
           ${m.quick_win_skills.map(s => `<span class="tag warn">可速补: ${s}</span>`).join('')}
         </div>
-        <div style="font-size:13px;margin:8px 0;">${m.relevance_reason}</div>
-        ${rewrites}`;
+        <div style="font-size:13px;color:var(--text-sec);margin-bottom:10px;line-height:1.6;">${m.relevance_reason}</div>
+        ${diffs}`;
     }
 
+    /* ===== 模拟面试沉浸时间线 ===== */
     async function startInterview() {
       const btn = document.getElementById('startIvBtn');
       btn.disabled = true; btn.textContent = '出题中...';
@@ -535,26 +1065,33 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jd_id: latestJdId, mode: document.getElementById('ivMode').value })
       })).json();
-      btn.disabled = false; btn.textContent = '开启新面试';
+      btn.disabled = false; btn.textContent = '开启模拟面试';
       currentIvSessionId = data.session_id;
-      renderIvQuestion(data.current_q_idx, data.total_questions, data.current_question, null);
+      document.getElementById('ivTimeline').innerHTML = '';
+      appendIvQuestion(data.current_q_idx, data.total_questions, data.current_question, false);
     }
 
-    function renderIvQuestion(idx, total, qObj, review) {
-      const reviewHtml = review ? `
-        <div class="card" style="background:var(--bg-sb);">
-          <b>上一题点评（得分：${review.score} / 100）</b>
-          <p style="font-size:13px;margin:6px 0;"><strong>亮点：</strong>${review.strengths}</p>
-          <p style="font-size:13px;margin:6px 0;color:var(--amber);"><strong>不足：</strong>${review.gaps}</p>
-          <p style="font-size:13px;margin:6px 0;color:var(--green);"><strong>参考高分答法：</strong>${review.reference_answer}</p>
-        </div>` : '';
-      document.getElementById('ivArea').innerHTML = reviewHtml + `
-        <div class="card">
-          <div class="mono-sub" style="margin-bottom:6px;">第 ${idx}/${total} 题 · ${qObj.type}</div>
-          <h3 style="font-size:15.5px;line-height:1.5;">${qObj.question}</h3>
-          <textarea class="field" id="ivAnswer" placeholder="输入你的回答（答得太泛会触发 LangGraph 压力追问）..."></textarea>
-          <button class="btn btn-dark" id="ivSubBtn" onclick="submitIvAnswer()">提交回答</button>
-        </div>`;
+    function appendIvQuestion(idx, total, qObj, isFollowUp) {
+      const tl = document.getElementById('ivTimeline');
+      const oldForm = document.getElementById('activeIvForm');
+      if (oldForm) oldForm.remove();
+
+      const card = document.createElement('div');
+      card.className = 'iv-q-card' + (isFollowUp ? ' followup' : '');
+      card.innerHTML = `
+        <div class="mono-sub" style="margin-bottom:6px;color:${isFollowUp ? 'var(--amber)' : 'var(--text-muted)'};">
+          ${isFollowUp ? 'LangGraph 条件边触发 · ' : `第 ${idx}/${total} 题 · `}${qObj.type}
+        </div>
+        <div style="font-size:15px;font-weight:600;line-height:1.55;">${qObj.question}</div>`;
+      tl.appendChild(card);
+
+      const form = document.createElement('div');
+      form.id = 'activeIvForm';
+      form.className = 'card';
+      form.innerHTML = `
+        <textarea class="field" id="ivAnswer" placeholder="输入你的作答（若回答偏泛，系统将触发最多 2 轮深度追问）..." style="margin-bottom:10px;"></textarea>
+        <button class="btn btn-dark" id="ivSubBtn" onclick="submitIvAnswer()">提交回答</button>`;
+      tl.appendChild(form);
     }
 
     async function submitIvAnswer() {
@@ -566,44 +1103,120 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answer: ans })
       })).json();
+
+      const tl = document.getElementById('ivTimeline');
+      const oldForm = document.getElementById('activeIvForm');
+      if (oldForm) oldForm.remove();
+
+      const uEl = document.createElement('div');
+      uEl.className = 'turn-user';
+      uEl.innerHTML = `<div class="user-bubble"></div>`;
+      uEl.querySelector('.user-bubble').textContent = ans;
+      tl.appendChild(uEl);
+
+      if (data.review) {
+        const rev = document.createElement('div');
+        rev.className = 'iv-review';
+        rev.innerHTML = `
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong>本题点评</strong>
+            <span class="tag ${data.review.score >= 75 ? 'ok' : 'warn'}">得分 ${data.review.score} / 100</span>
+          </div>
+          <div><strong>亮点：</strong>${data.review.strengths}</div>
+          <div style="color:var(--amber);margin-top:4px;"><strong>缺口：</strong>${data.review.gaps}</div>
+          <div style="color:var(--green);margin-top:4px;"><strong>参考答法：</strong>${data.review.reference_answer}</div>`;
+        tl.appendChild(rev);
+      }
+
       if (data.status === 'completed' && data.report) {
         const r = data.report;
-        document.getElementById('ivArea').innerHTML = `
-          <div class="card">
-            <h3>模拟面试复盘报告（综合得分：${r.overall_score} / 100）</h3>
-            <p style="font-size:13.5px;line-height:1.6;">${r.summary}</p>
-            <div class="profile-title" style="margin-top:10px;">薄弱知识点（已自动回写长期记忆）</div>
-            <div class="tag-wrap">${(r.weak_points || []).map(w => `<span class="tag weak">${w}</span>`).join('')}</div>
-            <div class="profile-title" style="margin-top:10px;">3 天补学计划</div>
-            <ul style="font-size:13px;">${(r.study_plan || []).map(s => `<li>${s}</li>`).join('')}</ul>
-          </div>`;
+        const rep = document.createElement('div');
+        rep.className = 'card';
+        rep.innerHTML = `
+          <div class="card-title"><span>面试复盘总报告</span><span class="tag ok">综合 ${r.overall_score} / 100</span></div>
+          <p style="font-size:13.5px;line-height:1.65;margin-top:0;">${r.summary}</p>
+          <div class="mini-label">已自动沉淀至长期画像的薄弱点</div>
+          <div class="tag-wrap" style="margin-bottom:12px;">${(r.weak_points || []).map(w => `<span class="tag weak">${w}</span>`).join('')}</div>
+          <div class="mini-label">3 天补学计划</div>
+          <ul style="font-size:13px;margin:4px 0 0;padding-left:18px;">${(r.study_plan || []).map(s => `<li>${s}</li>`).join('')}</ul>`;
+        tl.appendChild(rep);
         loadProfile();
-      } else {
-        renderIvQuestion(data.current_q_idx, data.total_questions, data.next_question, data.review);
+      } else if (data.next_question) {
+        appendIvQuestion(data.current_q_idx, data.total_questions, data.next_question, data.next_action === 'follow_up');
       }
     }
 
+    /* ===== Hybrid RAG 三路消融同屏对比 ===== */
     async function loadKBDocs() {
       const list = await (await fetch('/api/v1/kb/documents')).json();
-      document.getElementById('kbDocsList').innerHTML = list.map(d => `${d.source} (${d.chunks} chunks)`).join(' ｜ ');
+      const totalChunks = list.reduce((s, d) => s + d.chunks, 0);
+      document.getElementById('kbDocSummary').textContent = `已索引 ${list.length} 篇文档 · ${totalChunks} chunks`;
     }
 
-    async function searchKB() {
-      const res = await (await fetch('/api/v1/kb/search', {
+    async function uploadKBFile() {
+      const f = document.getElementById('kbUploadFile').files[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append('file', f);
+      await fetch('/api/v1/kb/documents/upload', { method: 'POST', body: fd });
+      await loadKBDocs();
+      compareThreeModes();
+    }
+
+    function quickKB(q) {
+      document.getElementById('kbQuery').value = q;
+      compareThreeModes();
+    }
+
+    async function compareThreeModes() {
+      const q = document.getElementById('kbQuery').value.trim();
+      if (!q) return;
+      document.getElementById('kbAskBox').innerHTML = '';
+      const modes = [
+        { key: 'dense', label: 'A. Dense 纯向量基线', best: false },
+        { key: 'hybrid', label: 'B. BM25 + Dense + RRF', best: false },
+        { key: 'hybrid_rerank', label: 'C. Hybrid + Rerank 精排', best: true }
+      ];
+      const results = await Promise.all(modes.map(m =>
+        fetch('/api/v1/kb/search', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, top_k: 3, mode: m.key })
+        }).then(r => r.json())
+      ));
+      document.getElementById('kbCompareGrid').innerHTML = results.map((res, idx) => `
+        <div class="rag-col ${modes[idx].best ? 'best' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12.5px;">${modes[idx].label}</strong>
+            <span class="mono-sub">${res.latency_ms}ms</span>
+          </div>
+          ${res.chunks.map(c => `
+            <div class="rag-chunk">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span class="tag ${c.rank === 1 ? 'ok' : ''}">Top-${c.rank}</span>
+                <span class="mono-sub">score=${c.score}</span>
+              </div>
+              <div style="font-weight:600;margin-bottom:4px;color:var(--text);">${c.section_title}</div>
+              <div style="color:var(--text-muted);line-height:1.45;">${c.content.slice(0, 95)}…</div>
+            </div>`).join('')}
+        </div>`).join('');
+    }
+
+    async function askKBWithCitations() {
+      const q = document.getElementById('kbQuery').value.trim();
+      if (!q) return;
+      document.getElementById('kbAskBox').innerHTML = '<div class="card mono-sub">正在通过 Hybrid RAG + Rerank 生成带引用回答...</div>';
+      const data = await (await fetch('/api/v1/kb/ask', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: document.getElementById('kbQuery').value, top_k: 4, mode: document.getElementById('kbMode').value })
+        body: JSON.stringify({ query: q, top_k: 4, mode: 'hybrid_rerank' })
       })).json();
-      document.getElementById('kbResults').innerHTML = `<div class="mono-sub" style="margin-bottom:8px;">模式: ${res.mode} · 耗时: ${res.latency_ms}ms</div>` +
-        res.chunks.map(c => `
-          <div class="card" style="background:var(--bg-sb);padding:11px 13px;margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;font-size:12px;">
-              <strong>[${c.rank}] ${c.source} · ${c.section_title}</strong>
-              <span class="mono-sub">score=${c.score} ${JSON.stringify(c.retrieval_detail)}</span>
-            </div>
-            <div style="font-size:12.5px;color:var(--text-sec);margin-top:6px;white-space:pre-wrap;">${c.content}</div>
-          </div>`).join('');
+      document.getElementById('kbAskBox').innerHTML = `
+        <div class="card" style="background:var(--bg-sb);">
+          <div class="card-title"><span>Hybrid RAG 引用溯源答复</span><span class="mono-sub">检索 ${data.retrieval_latency_ms}ms</span></div>
+          <div class="md-body">${renderMd(data.answer)}</div>
+        </div>`;
     }
 
+    /* ===== 投递漏斗 ===== */
     async function createApp() {
       await fetch('/api/v1/applications', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -618,33 +1231,61 @@
       loadApps();
     }
 
+    async function updateAppStatus(id, status) {
+      await fetch(`/api/v1/applications/${id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadApps();
+    }
+
     async function loadApps() {
       const [list, stats] = await Promise.all([
         (await fetch('/api/v1/applications')).json(),
         (await fetch('/api/v1/applications/stats')).json()
       ]);
-      document.getElementById('appStatsBar').textContent = `总投递: ${stats.total} ｜ 回复率: ${stats.reply_rate_pct}% ｜ 面试转化率: ${stats.interview_rate_pct}% ｜ 7天待跟进: ${stats.followup_due_count}`;
+      document.getElementById('appKpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="mini-label">总投递数</div><div class="kpi-val">${stats.total}</div></div>
+        <div class="kpi-card"><div class="mini-label">回复率</div><div class="kpi-val">${stats.reply_rate_pct}%</div></div>
+        <div class="kpi-card"><div class="mini-label">面试转化率</div><div class="kpi-val">${stats.interview_rate_pct}%</div></div>
+        <div class="kpi-card"><div class="mini-label">7 天待跟进</div><div class="kpi-val">${stats.followup_due_count}</div></div>`;
+
+      const statusOpts = [
+        ['applied', '已投递'], ['written_test', '笔试'], ['interview_1', '一面'],
+        ['interview_2', '二面'], ['offer', 'Offer'], ['rejected', '已挂']
+      ];
       document.getElementById('appTableBody').innerHTML = list.map(a => `
         <tr>
           <td><strong>${a.company}</strong></td>
           <td>${a.title}</td>
-          <td><span class="tag">${a.status}</span> ${a.needs_followup ? '<span class="tag warn">需跟进</span>' : ''}</td>
-          <td>${a.interview_time || '-'}</td>
-          <td><button class="btn btn-light" style="height:26px;font-size:11.5px;" onclick="genGreeting('${a.id}')">生成打招呼话术</button></td>
-        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">暂无投递记录</td></tr>';
+          <td>
+            <select class="inline-select" onchange="updateAppStatus('${a.id}', this.value)">
+              ${statusOpts.map(([k, v]) => `<option value="${k}" ${a.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+            ${a.needs_followup ? '<span class="tag warn" style="margin-left:6px;">需跟进</span>' : ''}
+          </td>
+          <td class="mono-sub">${a.interview_time || '-'}</td>
+          <td><button class="btn btn-light btn-sm" onclick="genGreeting('${a.id}')">生成打招呼话术</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">暂无投递记录，可在上方新增一条面试投递</td></tr>';
     }
 
     async function genGreeting(id) {
-      document.getElementById('greetingBox').innerHTML = '<span class="mono-sub">定制话术生成中...</span>';
+      document.getElementById('greetingBox').innerHTML = '<div class="card mono-sub">定制话术生成中...</div>';
       const data = await (await fetch(`/api/v1/applications/${id}/greeting`, { method: 'POST' })).json();
-      document.getElementById('greetingBox').innerHTML = `<div class="card" style="background:var(--bg-sb);"><b>定制打招呼话术</b><p style="font-size:13px;margin:6px 0 0;">${data.greeting}</p></div>`;
+      document.getElementById('greetingBox').innerHTML = `
+        <div class="card" style="background:var(--bg-sb);">
+          <div class="card-title"><span>定制 Boss 直聘打招呼话术</span><button class="btn btn-light btn-sm" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">一键复制</button></div>
+          <p style="font-size:13.5px;line-height:1.65;margin:0;">${data.greeting}</p>
+        </div>`;
     }
 
     async function boot() {
       try {
         const h = await (await fetch('/health')).json();
         document.getElementById('modelTag').textContent = h.model;
-      } catch {}
+      } catch {
+        document.getElementById('modelTag').textContent = 'offline';
+      }
       loadProfile();
     }
     boot();
