@@ -132,3 +132,48 @@ async def test_interview_subgraph_follow_up_and_cap():
         }
     )
     assert out2["next_action"] == "next_question"
+
+
+@pytest.mark.asyncio
+async def test_chat_session_persistence_crud():
+    from fastapi import HTTPException
+    from app.api.chat import delete_chat_session, get_chat_session_messages, list_chat_sessions
+    from app.models.career import ChatMessage
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
+
+    async with session_factory() as db:
+        db.add(ChatMessage(thread_id="th_hist_1", trace_id="tr_1", role="user", content="帮我准备明天字节的一面"))
+        db.add(
+            ChatMessage(
+                thread_id="th_hist_1",
+                trace_id="tr_1",
+                role="assistant",
+                content="已整理备考方案 [1]。",
+                plan_json=[{"tool": "search_interview_kb", "description": "检索面经"}],
+                tool_calls_json=[{"tool": "search_interview_kb", "ok": True, "latency_ms": 2}],
+                citations_json=[{"rank": 1, "source": "rag.md", "section_title": "RRF"}],
+                total_latency_ms=1200,
+            )
+        )
+        await db.commit()
+
+        sessions = await list_chat_sessions(db=db)
+        assert len(sessions) == 1
+        assert sessions[0]["thread_id"] == "th_hist_1"
+        assert sessions[0]["message_count"] == 2
+
+        detail = await get_chat_session_messages("th_hist_1", db=db)
+        assert len(detail["messages"]) == 2
+        assert detail["messages"][1]["citations"][0]["source"] == "rag.md"
+
+        await delete_chat_session("th_hist_1", db=db)
+        assert await list_chat_sessions(db=db) == []
+        with pytest.raises(HTTPException) as exc:
+            await get_chat_session_messages("th_hist_1", db=db)
+        assert exc.value.status_code == 404
+
+    await engine.dispose()

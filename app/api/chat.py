@@ -3,16 +3,16 @@
 """
 
 from typing import Any
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.graph import stream_career_agent_sse
 from app.infra.database import get_db_session
 from app.infra.llm_client import LLMClient, get_llm_client
-from app.models.career import AgentTrace, UserProfile
+from app.models.career import AgentTrace, ChatMessage, UserProfile
 from app.services.rag_service import HybridRAGService, get_rag_service
 
 router = APIRouter(prefix="/api/v1/chat", tags=["agent-chat"])
@@ -57,6 +57,72 @@ async def list_agent_traces(
         }
         for t in rows
     ]
+
+
+@router.get("/sessions")
+async def list_chat_sessions(
+    limit: int = 25,
+    db: AsyncSession = Depends(get_db_session),
+) -> list[dict[str, Any]]:
+    """列出历史对话会话（按最近活跃倒序，供前端左侧边栏持久展示与回看）"""
+    rows = (await db.execute(select(ChatMessage).order_by(ChatMessage.id.asc()))).scalars().all()
+    sessions: dict[str, dict[str, Any]] = {}
+    for m in rows:
+        if m.thread_id not in sessions:
+            title = m.content[:22] + ("…" if len(m.content) > 22 else "")
+            sessions[m.thread_id] = {
+                "thread_id": m.thread_id,
+                "title": title,
+                "message_count": 0,
+                "last_id": m.id,
+                "updated_at": m.created_at.isoformat() if m.created_at else "",
+            }
+        sessions[m.thread_id]["message_count"] += 1
+        sessions[m.thread_id]["last_id"] = m.id
+        sessions[m.thread_id]["updated_at"] = m.created_at.isoformat() if m.created_at else ""
+    ordered = sorted(sessions.values(), key=lambda s: s["last_id"], reverse=True)
+    return ordered[: min(limit, 50)]
+
+
+@router.get("/sessions/{thread_id}")
+async def get_chat_session_messages(
+    thread_id: str,
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """拉取单个会话的完整对话消息、执行步骤与引用出处"""
+    rows = (
+        await db.execute(select(ChatMessage).where(ChatMessage.thread_id == thread_id).order_by(ChatMessage.id.asc()))
+    ).scalars().all()
+    if not rows:
+        raise HTTPException(status_code=404, detail="会话不存在")
+    return {
+        "thread_id": thread_id,
+        "messages": [
+            {
+                "id": m.id,
+                "trace_id": m.trace_id,
+                "role": m.role,
+                "content": m.content,
+                "plan": m.plan_json,
+                "tool_calls": m.tool_calls_json,
+                "citations": m.citations_json,
+                "total_latency_ms": m.total_latency_ms,
+                "created_at": m.created_at.isoformat() if m.created_at else "",
+            }
+            for m in rows
+        ],
+    }
+
+
+@router.delete("/sessions/{thread_id}")
+async def delete_chat_session(
+    thread_id: str,
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, str]:
+    """删除指定历史会话"""
+    await db.execute(delete(ChatMessage).where(ChatMessage.thread_id == thread_id))
+    await db.commit()
+    return {"status": "deleted", "thread_id": thread_id}
 
 
 @router.get("/profile")

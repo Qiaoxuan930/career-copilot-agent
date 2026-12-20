@@ -28,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.state import CareerAgentState, PlanStep
 from app.infra.llm_client import LLMClient
-from app.models.career import AgentTrace, Application, JobDescription, Resume, UserProfile
+from app.models.career import AgentTrace, Application, ChatMessage, JobDescription, Resume, UserProfile
 from app.schemas.career import JobRequirement, ResumeProfile
 from app.services.matcher_service import compute_deterministic_skill_scores
 from app.services.rag_service import HybridRAGService
@@ -289,7 +289,10 @@ def build_career_graph(
     return builder.compile(checkpointer=_CHECKPOINTER)
 
 
-def build_responder_messages(state: CareerAgentState) -> list[dict[str, str]]:
+def build_responder_messages(
+    state: CareerAgentState,
+    chat_history: list[dict[str, str]] | None = None,
+) -> list[dict[str, str]]:
     citations = state.get("citations", [])
     cite_text = "\n\n".join(
         f"[{c['rank']}] 来源：{c['source']} · {c['section_title']}\n{c['content']}" for c in citations
@@ -302,10 +305,13 @@ def build_responder_messages(state: CareerAgentState) -> list[dict[str, str]]:
         "请汇总以上所有信息，给出结构清晰、干货满满、可直接执行的求职答复。"
         "若引用了检索资料中的观点，请在句末标注 [1]、[2] 对应来源编号；严禁编造用户不存在的项目或投递记录。"
     )
-    return [
-        {"role": "system", "content": "你是资深 AI 技术岗求职教练 CareerCopilot，回答结构清晰、直击面试考点且严格基于事实与引用。"},
-        {"role": "user", "content": user_prompt},
+    msgs: list[dict[str, str]] = [
+        {"role": "system", "content": "你是资深 AI 技术岗求职教练 CareerCopilot，回答结构清晰、直击面试考点且严格基于事实与引用。"}
     ]
+    if chat_history:
+        msgs.extend(chat_history[-6:])
+    msgs.append({"role": "user", "content": user_prompt})
+    return msgs
 
 
 def _sse_frame(event: str, data: dict[str, Any]) -> str:
@@ -360,8 +366,14 @@ async def stream_career_agent_sse(
                     latest = traces[-1]
                     yield _sse_frame("tool_end", latest)
 
+    # 先从数据库加载同一会话的历史上下文（支持刷新或服务重启后多轮续聊）
+    hist_rows = (
+        await db.execute(select(ChatMessage).where(ChatMessage.thread_id == tid).order_by(ChatMessage.id))
+    ).scalars().all()
+    chat_history = [{"role": m.role, "content": m.content} for m in hist_rows[-6:]]
+
     # 阶段 2：真流式生成最终回复并统计真实 TTFT（区分流式生成 TTFT 与端到端 TTFT）
-    messages = build_responder_messages(merged_state)  # type: ignore[arg-type]
+    messages = build_responder_messages(merged_state, chat_history=chat_history)  # type: ignore[arg-type]
     t_stream_start = time.perf_counter()
     stream_ttft_ms: int | None = None
     e2e_ttft_ms: int | None = None
@@ -392,17 +404,31 @@ async def stream_career_agent_sse(
     total_ms = int((time.perf_counter() - t0) * 1000)
     final_answer = "".join(full_chunks)
 
-    # 落库执行轨迹审计表
+    # 落库执行轨迹审计表 + 持久化对话消息（刷新页面后可完整回看）
+    plan_steps = [{"tool": s["tool"], "description": s["description"]} for s in merged_state.get("plan", [])]
     db.add(
         AgentTrace(
             trace_id=trace_id,
             thread_id=tid,
             user_query=user_query,
-            plan_json=[s["description"] for s in merged_state.get("plan", [])],
+            plan_json=[s["description"] for s in plan_steps],
             tool_calls_json=merged_state.get("tool_traces", []),
             total_tokens=0,
             total_latency_ms=total_ms,
             status="completed",
+        )
+    )
+    db.add(ChatMessage(thread_id=tid, trace_id=trace_id, role="user", content=user_query))
+    db.add(
+        ChatMessage(
+            thread_id=tid,
+            trace_id=trace_id,
+            role="assistant",
+            content=final_answer,
+            plan_json=plan_steps,
+            tool_calls_json=merged_state.get("tool_traces", []),
+            citations_json=merged_state.get("citations", []),
+            total_latency_ms=total_ms,
         )
     )
     await db.commit()

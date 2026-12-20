@@ -111,17 +111,52 @@
 
     .profile-card {
       margin: 0 12px;
-      padding: 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
-      flex: 1;
+      max-height: 180px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       box-shadow: var(--shadow-xs);
     }
+    .session-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 80px;
+    }
+    .session-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+    .session-item:hover { background: var(--bg-hover); color: var(--text); }
+    .session-item.active { background: var(--bg-hover); color: var(--text); font-weight: 500; }
+    .session-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .session-del {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 3px;
+      opacity: 0;
+    }
+    .session-item:hover .session-del { opacity: 1; }
+    .session-del:hover { color: var(--red); }
     .mini-label {
       font-size: 11px;
       font-weight: 600;
@@ -549,6 +584,16 @@
 
     <div class="sb-divider"></div>
 
+    <div style="padding:0 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+      <span class="mini-label" style="margin:0;">最近对话</span>
+      <button class="btn btn-light btn-sm" style="height:22px;padding:0 7px;font-size:11px;" onclick="resetChat()">+ 新对话</button>
+    </div>
+    <div class="session-list" id="sessionList">
+      <div class="mono-sub" style="padding:6px 4px;">暂无历史对话</div>
+    </div>
+
+    <div class="sb-divider"></div>
+
     <div class="profile-card">
       <div>
         <div class="mini-label">个人求职档案</div>
@@ -819,7 +864,104 @@
 
     function resetChat() {
       currentThreadId = null;
-      location.reload();
+      switchView('chat');
+      document.getElementById('chatInner').innerHTML = `
+        <div class="welcome" id="welcomeView">
+          <h1>今天准备哪场面试？</h1>
+          <p>整合简历诊断、面经检索、模拟面试与投递进度，一站式整理复习重点。</p>
+          <div class="preset-grid">
+            <div class="preset-card" onclick="sendPreset('帮我准备明天字节跳动大模型应用实习的一面，查投递、分析简历缺口、检索高频面经并给出押题清单')">
+              <div class="preset-top"><b>准备明天的一面</b><span class="preset-badge">面试备考</span></div>
+              <div class="preset-desc">结合投递记录与简历缺口，整理押题和复习清单</div>
+            </div>
+            <div class="preset-card" onclick="sendPreset('为什么 RAG 需要 BM25 混合检索？RRF 公式里 k=60 有什么作用？')">
+              <div class="preset-top"><b>检索面经与八股</b><span class="preset-badge">知识库</span></div>
+              <div class="preset-desc">查询混合检索与 RRF 原理，并附带资料原文出处</div>
+            </div>
+            <div class="preset-card" onclick="sendPreset('面试官问我 Function Calling 底层工作原理和 LangGraph 选型怎么答？')">
+              <div class="preset-top"><b>梳理高频答题思路</b><span class="preset-badge">考点速查</span></div>
+              <div class="preset-desc">整理 Function Calling 与框架选型的回答要点</div>
+            </div>
+            <div class="preset-card" onclick="sendPreset('查一下我目前的投递进度，并给出接下来的跟进建议')">
+              <div class="preset-top"><b>查看当前投递进度</b><span class="preset-badge">投递管理</span></div>
+              <div class="preset-desc">汇总近期面试日程与需要跟进的岗位</div>
+            </div>
+          </div>
+        </div>`;
+      loadSessions();
+    }
+
+    async function loadSessions() {
+      try {
+        const list = await (await fetch('/api/v1/chat/sessions')).json();
+        const el = document.getElementById('sessionList');
+        if (!list.length) {
+          el.innerHTML = '<div class="mono-sub" style="padding:6px 4px;">暂无历史对话</div>';
+          return;
+        }
+        el.innerHTML = list.map(s => `
+          <div class="session-item ${currentThreadId === s.thread_id ? 'active' : ''}" onclick="openSession('${s.thread_id}')">
+            <span class="session-title">${s.title}</span>
+            <button class="session-del" title="删除会话" onclick="event.stopPropagation();deleteSession('${s.thread_id}')">×</button>
+          </div>`).join('');
+      } catch {}
+    }
+
+    async function deleteSession(threadId) {
+      await fetch(`/api/v1/chat/sessions/${threadId}`, { method: 'DELETE' });
+      if (currentThreadId === threadId) resetChat();
+      else loadSessions();
+    }
+
+    async function openSession(threadId) {
+      const res = await fetch(`/api/v1/chat/sessions/${threadId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      currentThreadId = data.thread_id;
+      switchView('chat');
+      const inner = document.getElementById('chatInner');
+      inner.innerHTML = '';
+
+      for (const m of data.messages) {
+        if (m.role === 'user') {
+          const uDiv = document.createElement('div');
+          uDiv.className = 'turn-user';
+          uDiv.innerHTML = `<div class="user-bubble"></div>`;
+          uDiv.querySelector('.user-bubble').textContent = m.content;
+          inner.appendChild(uDiv);
+        } else {
+          const uid = 'hist_' + m.id;
+          const aDiv = document.createElement('div');
+          aDiv.className = 'turn-agent';
+          const steps = m.plan || [];
+          const traces = m.tool_calls || [];
+          const traceMap = Object.fromEntries(traces.map(t => [t.step, t]));
+          const stepsHtml = steps.map((s, i) => {
+            const tr = traceMap[i + 1];
+            return `<div class="step-item done"><span class="step-icon">✓</span><div><span>${s.description}</span><span class="step-tool">${s.tool}</span><span class="step-ms">${tr ? tr.latency_ms + 'ms' : ''}</span></div></div>`;
+          }).join('');
+          const cites = m.citations || [];
+          const citeChips = cites.map((c, idx) => {
+            const key = `${uid}_c_${idx}`;
+            lastCitationsMap[key] = c;
+            return `<button class="cite-chip" onclick="toggleCitePreview('cp-${uid}','${key}')">[${c.rank}] ${c.section_title}</button>`;
+          }).join('');
+
+          aDiv.innerHTML = `
+            <div class="agent-avatar">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+            </div>
+            <div class="agent-col">
+              ${steps.length ? `<div class="trace-box"><button class="trace-head" onclick="this.parentElement.classList.toggle('open')"><span class="trace-left"><span class="pulse" style="animation:none;background:var(--green);"></span><span>已完成 · ${(m.total_latency_ms / 1000).toFixed(1)}s（查看执行步骤）</span></span><span>▾</span></button><div class="trace-body">${stepsHtml}</div></div>` : ''}
+              <div class="md-body">${renderMd(m.content)}</div>
+              ${citeChips ? `<div class="cite-cards">${citeChips}</div><div class="cite-preview" id="cp-${uid}" style="display:none;"></div>` : ''}
+              <div class="meta-foot">${m.trace_id} · thread=${data.thread_id}</div>
+            </div>`;
+          inner.appendChild(aDiv);
+        }
+      }
+      document.getElementById('chatScroll').scrollTop = 1e9;
+      loadSessions();
     }
 
     function sendPreset(q) {
@@ -946,6 +1088,7 @@
               }
               aDiv.querySelector('.meta-foot').textContent = `${payload.trace_id} · thread=${payload.thread_id} · 点击上方引用标签可展开原文片段`;
               loadProfile();
+              loadSessions();
             }
           }
         }
@@ -1282,6 +1425,7 @@
         document.getElementById('modelTag').textContent = 'offline';
       }
       loadProfile();
+      loadSessions();
     }
     boot();
   </script>
