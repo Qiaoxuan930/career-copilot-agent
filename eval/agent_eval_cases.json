@@ -1,0 +1,14 @@
+[
+  {"id": "A01", "type": "compound_prep", "query": "帮我准备明天字节跳动大模型应用实习的一面，查投递、分析简历缺口、检索高频面经并给出押题清单", "expected_tools": ["query_applications", "analyze_resume_jd_gap", "search_interview_kb"]},
+  {"id": "A02", "type": "compound_prep", "query": "明天要面试字节跳动的大模型岗，帮我对照简历找缺失技能并搜一下对应的八股复习", "expected_tools": ["analyze_resume_jd_gap", "search_interview_kb"]},
+  {"id": "A03", "type": "compound_prep", "query": "帮我全面备考一下近期投递的面试，看看我有哪些弱项并出几道押题", "expected_tools": ["query_applications", "analyze_resume_jd_gap", "generate_mock_questions"]},
+  {"id": "A04", "type": "rag_qa", "query": "为什么 RAG 需要 BM25 + 向量混合检索？RRF 的 k=60 是什么作用？", "expected_tools": ["search_interview_kb"]},
+  {"id": "A05", "type": "rag_qa", "query": "面试官问我 Function Calling 底层工作原理怎么回答？", "expected_tools": ["search_interview_kb"]},
+  {"id": "A06", "type": "rag_qa", "query": "FastAPI 异步路由为什么不能用同步 requests？ContextVar 解决什么问题？", "expected_tools": ["search_interview_kb"]},
+  {"id": "A07", "type": "rag_qa", "query": "Redis SETNX 分布式幂等锁防重复退款的原理是什么？", "expected_tools": ["search_interview_kb"]},
+  {"id": "A08", "type": "rag_qa", "query": "什么时候该用 RAG，什么时候需要做 SFT 或小模型蒸馏？", "expected_tools": ["search_interview_kb"]},
+  {"id": "A09", "type": "app_query", "query": "查一下我最近的投递记录，字节跳动的面试在什么时候？", "expected_tools": ["query_applications"]},
+  {"id": "A10", "type": "app_query", "query": "帮我看看目前所有投递进展到了哪一步", "expected_tools": ["query_applications"]},
+  {"id": "A11", "type": "gap_analysis", "query": "帮我分析一下我当前简历和目标岗位 JD 之间缺少哪些必备硬技能", "expected_tools": ["analyze_resume_jd_gap"]},
+  {"id": "A12", "type": "mock_gen", "query": "帮我检索 RAG 评测考点并生成 5 道面试押题", "expected_tools": ["search_interview_kb", "generate_mock_questions"]}
+]

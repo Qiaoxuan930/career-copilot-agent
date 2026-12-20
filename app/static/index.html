@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerCopilot Agent</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-sb: #f9f9f8;
+      --bg-hover: #efefed;
+      --bg-subtle: #f4f4f2;
+      --border: #e6e6e3;
+      --border-strong: #d4d4cf;
+      --text: #1a1a18;
+      --text-sec: #52524c;
+      --text-muted: #84847c;
+      --accent: #18181b;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--text); display: flex; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+    /* 左侧边栏 */
+    .sidebar { width: 248px; background: var(--bg-sb); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+    .sb-head { padding: 16px 14px 12px; display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14.5px; }
+    .logo-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    .nav-list { padding: 4px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-item { height: 36px; padding: 0 11px; border-radius: 8px; display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-sec); cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text); }
+    .nav-item.active { background: var(--bg-hover); color: var(--text); font-weight: 600; }
+    .sb-divider { height: 1px; background: var(--border); margin: 12px 14px; }
+    .profile-box { padding: 0 14px; font-size: 12px; color: var(--text-sec); flex: 1; overflow-y: auto; }
+    .profile-title { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.02em; }
+    .tag-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .tag { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); color: var(--text-sec); font-family: var(--font-mono); }
+    .tag.weak { background: var(--red-bg); border-color: #fecaca; color: var(--red); }
+    .tag.ok { background: var(--green-bg); border-color: #bbf7d0; color: var(--green); }
+    .tag.warn { background: var(--amber-bg); border-color: #fde68a; color: var(--amber); }
+    .sb-foot { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .sb-foot a { color: var(--text-sec); text-decoration: none; }
+    .sb-foot a:hover { color: var(--text); }
+
+    /* 右侧主视图 */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .view.active { display: flex; }
+    .view-head { height: 52px; padding: 0 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .view-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; }
+    .mono-sub { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+    /* ===== 视图 1：主 Agent 对话（真 SSE 商业级体验） ===== */
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 16px 24px 32px; }
+    .chat-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .welcome { margin: 9vh auto 0; max-width: 680px; text-align: center; }
+    .welcome h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .welcome p { font-size: 14px; color: var(--text-muted); margin: 0 0 26px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; text-align: left; }
+    .preset-card { padding: 13px 15px; border: 1px solid var(--border); border-radius: 11px; cursor: pointer; transition: all 0.14s; background: var(--bg); }
+    .preset-card:hover { border-color: var(--border-strong); background: var(--bg-sb); transform: translateY(-1px); }
+    .preset-card b { display: block; font-size: 13px; margin-bottom: 3px; }
+    .preset-card span { font-size: 12px; color: var(--text-muted); }
+
+    .turn-user { display: flex; justify-content: flex-end; }
+    .user-bubble { max-width: 78%; background: var(--bg-subtle); padding: 10px 15px; border-radius: 16px; font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; }
+    .turn-agent { display: flex; gap: 12px; align-items: flex-start; }
+    .avatar { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; flex-shrink: 0; font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .agent-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+    /* LangGraph 实时规划与执行轨迹折叠条 */
+    .trace-box { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-sb); overflow: hidden; font-size: 12.5px; }
+    .trace-head { width: 100%; padding: 8px 12px; border: none; background: transparent; display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--text-sec); font-size: 12.5px; }
+    .trace-head:hover { background: var(--bg-hover); }
+    .trace-left { display: flex; align-items: center; gap: 8px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s infinite ease-in-out; }
+    @keyframes pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+    .trace-body { border-top: 1px solid var(--border); padding: 10px 14px; background: var(--bg); display: none; flex-direction: column; gap: 7px; }
+    .trace-box.open .trace-body { display: flex; }
+    .plan-step { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-sec); }
+    .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); margin-top: 6px; flex-shrink: 0; }
+    .step-dot.done { background: var(--green); }
+    .step-code { font-family: var(--font-mono); font-size: 11px; background: var(--bg-sb); border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; color: var(--text); }
+
+    .md-body { font-size: 14.5px; line-height: 1.72; color: var(--text); }
+    .md-body p { margin: 0 0 8px; }
+    .md-body h3, .md-body h4 { margin: 12px 0 6px; font-size: 15px; }
+    .md-body ul, .md-body ol { margin: 4px 0 8px; padding-left: 20px; }
+    .md-body code { font-family: var(--font-mono); font-size: 12.5px; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+    .cite-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .cite-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: var(--bg-sb); border: 1px solid var(--border); color: var(--text-sec); font-family: var(--font-mono); }
+    .meta-foot { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+
+    .composer-wrap { padding: 8px 24px 16px; background: linear-gradient(to top, #fff 80%, rgba(255,255,255,0)); flex-shrink: 0; }
+    .composer-box { max-width: 780px; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 16px; padding: 10px 12px 10px 16px; display: flex; align-items: flex-end; gap: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+    .composer-box textarea { flex: 1; border: none; outline: none; resize: none; font-family: var(--font-sans); font-size: 14.5px; line-height: 1.5; max-height: 130px; min-height: 24px; padding: 3px 0; }
+    .send-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ===== 通用业务页容器（匹配 / 面试 / 知识库 / 投递） ===== */
+    .page-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1100px; }
+    .card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--bg); margin-bottom: 16px; }
+    .card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+    textarea.field, input.field, select.field { width: 100%; border: 1px solid var(--border-strong); border-radius: 7px; padding: 8px 10px; font-family: var(--font-sans); font-size: 13px; margin-bottom: 10px; outline: none; }
+    textarea.field { min-height: 110px; resize: vertical; }
+    .btn { height: 34px; padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; }
+    .btn-dark { background: var(--accent); color: #fff; }
+    .btn-dark:disabled { opacity: 0.45; }
+    .btn-light { background: var(--bg); border-color: var(--border-strong); color: var(--text); }
+    .score-bar { height: 8px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; margin: 6px 0 12px; }
+    .score-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--bg-sb); color: var(--text-sec); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="logo-mark">CC</div>
+      <span>CareerCopilot</span>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-item active" id="nav-chat" onclick="switchView('chat')">智能体备考助手</button>
+      <button class="nav-item" id="nav-match" onclick="switchView('match')">简历与 JD 匹配</button>
+      <button class="nav-item" id="nav-interview" onclick="switchView('interview')">压力模拟面试间</button>
+      <button class="nav-item" id="nav-kb" onclick="switchView('kb')">Hybrid RAG 知识库</button>
+      <button class="nav-item" id="nav-apps" onclick="switchView('apps')">投递进度漏斗</button>
+    </nav>
+    <div class="sb-divider"></div>
+    <div class="profile-box">
+      <div class="profile-title">长期用户画像（跨会话记忆）</div>
+      <div id="profileRole" style="font-weight:600;margin-bottom:8px;">加载中...</div>
+      <div class="profile-title">已识别技能</div>
+      <div class="tag-wrap" id="profileSkills"></div>
+      <div class="profile-title">历史薄弱知识点</div>
+      <div class="tag-wrap" id="profileWeak"></div>
+    </div>
+    <div class="sb-foot">
+      <span id="modelTag" class="mono-sub">...</span>
+      <a href="/docs" target="_blank">OpenAPI ↗</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 1. 主 Agent 对话（真 SSE 流式） -->
+    <section class="view active" id="view-chat">
+      <div class="view-head">
+        <h2>智能体任务规划与备考助手（LangGraph + 真 SSE）</h2>
+        <button class="btn btn-light" style="height:28px;font-size:12px;" onclick="resetChat()">新对话</button>
+      </div>
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-inner" id="chatInner">
+          <div class="welcome" id="welcomeView">
+            <h1>今天想推进哪一项求职准备？</h1>
+            <p>基于 LangGraph 规划-执行状态机与 Hybrid RAG 知识库，一句话自动串联投递查询、缺口分析与面经押题。</p>
+            <div class="preset-grid">
+              <div class="preset-card" onclick="sendPreset('帮我准备明天字节跳动大模型应用实习的一面，结合我的简历和投递给出押题清单与复习计划')">
+                <b>一句话准备明天一面</b>
+                <span>自动串联：查投递 → 找简历缺口 → Hybrid RAG 查面经 → 定制押题</span>
+              </div>
+              <div class="preset-card" onclick="sendPreset('为什么 RAG 需要 BM25 混合检索？RRF 公式里 k=60 有什么作用？')">
+                <b>面经知识库溯源问答</b>
+                <span>Hybrid RAG + Rerank 检索并附带原文 [1][2] 出处引用</span>
+              </div>
+              <div class="preset-card" onclick="sendPreset('面试官问我 Function Calling 底层原理和 LangGraph 选型怎么答？')">
+                <b>Agent 架构高频考点速查</b>
+                <span>基于内置面经库给出结构化高分回答框架</span>
+              </div>
+              <div class="preset-card" onclick="sendPreset('查一下我目前的投递进度，并告诉我接下来的跟进建议')">
+                <b>查询投递进度与建议</b>
+                <span>直接调度投递记录工具汇总当前面试安排</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <textarea id="chatInput" rows="1" placeholder="输入复杂求职指令，如：帮我准备明天字节跳动的一面..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <button class="send-btn" id="chatSendBtn" onclick="sendChat()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 简历与 JD 匹配 -->
+    <section class="view" id="view-match">
+      <div class="view-head"><h2>简历解析与可解释三维匹配（硬技能 45% + 项目 35% + 加分项 20%）</h2></div>
+      <div class="page-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. 上传简历文件（PDF / DOCX / MD）或直接粘贴</h3>
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.md,.txt" style="margin-bottom:8px;font-size:12.5px;" />
+            <button class="btn btn-light" onclick="uploadResumeFile()">上传文件并解析</button>
+            <div style="margin:10px 0 6px;font-size:12px;color:var(--text-muted);">或直接粘贴文本：</div>
+            <textarea class="field" id="resumeText" placeholder="粘贴你的简历正文...">个人项目：TicketFlow 高可靠行动型 AI 工单系统（Python、FastAPI、原生 Function Calling、PostgreSQL、Redis、Docker）。实现两级意图路由、HITL 二次确认与 Redis SETNX 幂等锁，52 条评测集端到端处置率 90.38% -> 96.15%，Token 降 24.2%。</textarea>
+            <button class="btn btn-dark" onclick="submitResumeText()">结构化解析简历</button>
+            <div id="resumeStatus" class="mono-sub" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h3>2. 录入目标岗位 JD</h3>
+            <input class="field" id="jdCompany" value="字节跳动" placeholder="公司名称" />
+            <input class="field" id="jdTitle" value="大模型应用开发实习生" placeholder="岗位名称" />
+            <textarea class="field" id="jdText" placeholder="粘贴岗位 JD...">职责：负责 AI Agent 编排与 RAG 知识库系统开发与评测优化。
+必备技能：Python、FastAPI、PostgreSQL、RAG、LangGraph、Function Calling。
+加分项：Redis、Docker、Rerank、评测闭环经验。</textarea>
+            <button class="btn btn-dark" onclick="submitJD()">解析并保存 JD</button>
+            <div id="jdStatus" class="mono-sub" style="margin-top:8px;"></div>
+          </div>
+        </div>
+        <div class="card" style="max-width:1100px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">3. 匹配度诊断报告与 STAR 改写建议</h3>
+            <button class="btn btn-dark" id="matchBtn" onclick="runMatch()">运行三维匹配分析</button>
+          </div>
+          <div id="matchResult" style="font-size:13px;color:var(--text-muted);">请先完成上方简历与 JD 解析，再点击“运行三维匹配分析”。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 压力模拟面试间 -->
+    <section class="view" id="view-interview">
+      <div class="view-head">
+        <h2>压力模拟面试间（LangGraph 条件追问子图 · 最多 2 轮深挖）</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="ivMode" class="field" style="margin:0;width:130px;height:30px;">
+            <option value="技术一面">技术一面</option>
+            <option value="项目深挖">项目深挖</option>
+            <option value="技术二面">技术二面</option>
+          </select>
+          <button class="btn btn-dark" style="height:30px;" id="startIvBtn" onclick="startInterview()">开启新面试</button>
+        </div>
+      </div>
+      <div class="page-body" style="max-width:860px;">
+        <div id="ivArea"><div class="card" style="color:var(--text-muted);">点击右上角“开启新面试”，系统将结合你的最新简历与目标 JD 出题，回答不够扎实将触发 LangGraph 子图深度追问。</div></div>
+      </div>
+    </section>
+
+    <!-- 4. Hybrid RAG 知识库 -->
+    <section class="view" id="view-kb">
+      <div class="view-head"><h2>Hybrid RAG 求职知识库（BM25 + Dense + RRF + Rerank 对比实验）</h2></div>
+      <div class="page-body" style="max-width:1040px;">
+        <div class="card">
+          <h3>在线检索模式对比</h3>
+          <div style="display:flex;gap:8px;">
+            <input class="field" id="kbQuery" style="margin:0;flex:1;" value="Redis SETNX 怎么防重复退款？" />
+            <select class="field" id="kbMode" style="margin:0;width:180px;">
+              <option value="hybrid_rerank">hybrid_rerank (推荐)</option>
+              <option value="hybrid">hybrid (BM25+Dense RRF)</option>
+              <option value="dense">dense (纯向量基线)</option>
+              <option value="bm25">bm25 (纯关键词)</option>
+            </select>
+            <button class="btn btn-dark" onclick="searchKB()">检索对比</button>
+          </div>
+          <div id="kbResults" style="margin-top:12px;"></div>
+        </div>
+        <div class="card">
+          <h3>已索引面经文档（内置 5 篇高频面经，支持上传扩充）</h3>
+          <div id="kbDocsList" class="mono-sub"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 投递进度漏斗 -->
+    <section class="view" id="view-apps">
+      <div class="view-head"><h2>投递状态机与漏斗管理</h2></div>
+      <div class="page-body" style="max-width:1040px;">
+        <div class="card">
+          <h3>新增投递记录</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr 140px 160px auto;gap:8px;">
+            <input class="field" id="appCompany" style="margin:0;" value="字节跳动" placeholder="公司" />
+            <input class="field" id="appTitle" style="margin:0;" value="大模型应用开发实习生" placeholder="岗位" />
+            <select class="field" id="appStatus" style="margin:0;">
+              <option value="applied">已投递</option>
+              <option value="written_test">笔试</option>
+              <option value="interview_1" selected>一面</option>
+              <option value="interview_2">二面</option>
+              <option value="offer">Offer</option>
+              <option value="rejected">已挂</option>
+            </select>
+            <input class="field" id="appTime" style="margin:0;" value="明天 15:00" placeholder="面试时间" />
+            <button class="btn btn-dark" onclick="createApp()">添加</button>
+          </div>
+        </div>
+        <div class="card">
+          <div id="appStatsBar" class="mono-sub" style="margin-bottom:10px;"></div>
+          <table>
+            <thead><tr><th>公司</th><th>岗位</th><th>状态</th><th>面试时间</th><th>操作</th></tr></thead>
+            <tbody id="appTableBody"></tbody>
+          </table>
+          <div id="greetingBox" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let latestResumeId = null;
+    let latestJdId = null;
+    let currentThreadId = null;
+    let currentIvSessionId = null;
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'kb') loadKBDocs();
+      if (name === 'apps') loadApps();
+    }
+
+    function renderMd(text) {
+      const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const lines = esc.split('\n');
+      let html = '', inUl = false;
+      for (const raw of lines) {
+        let l = raw.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        if (/^###\s+/.test(l)) { if (inUl) { html += '</ul>'; inUl = false; } html += '<h4>' + l.replace(/^###\s+/, '') + '</h4>'; }
+        else if (/^##\s+/.test(l)) { if (inUl) { html += '</ul>'; inUl = false; } html += '<h3>' + l.replace(/^##\s+/, '') + '</h3>'; }
+        else if (/^\s*[-*]\s+/.test(l)) { if (!inUl) { html += '<ul>'; inUl = true; } html += '<li>' + l.replace(/^\s*[-*]\s+/, '') + '</li>'; }
+        else { if (inUl) { html += '</ul>'; inUl = false; } if (l.trim()) html += '<p>' + l + '</p>'; }
+      }
+      if (inUl) html += '</ul>';
+      return html;
+    }
+
+    async function loadProfile() {
+      try {
+        const p = await (await fetch('/api/v1/chat/profile')).json();
+        document.getElementById('profileRole').textContent = p.target_role || '大模型应用开发实习生';
+        document.getElementById('profileSkills').innerHTML = (p.skills || []).slice(0, 10).map(s => `<span class="tag">${s}</span>`).join('') || '<span class="mono-sub">上传简历后自动同步</span>';
+        document.getElementById('profileWeak').innerHTML = (p.weak_points || []).map(w => `<span class="tag weak">${w}</span>`).join('') || '<span class="mono-sub">暂无记录</span>';
+      } catch {}
+    }
+
+    function resetChat() {
+      currentThreadId = null;
+      location.reload();
+    }
+
+    function sendPreset(q) {
+      document.getElementById('chatInput').value = q;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const query = input.value.trim();
+      if (!query) return;
+      input.value = '';
+      const w = document.getElementById('welcomeView');
+      if (w) w.remove();
+
+      const inner = document.getElementById('chatInner');
+      const uDiv = document.createElement('div');
+      uDiv.className = 'turn-user';
+      uDiv.innerHTML = `<div class="user-bubble"></div>`;
+      uDiv.querySelector('.user-bubble').textContent = query;
+      inner.appendChild(uDiv);
+
+      const aDiv = document.createElement('div');
+      aDiv.className = 'turn-agent';
+      aDiv.innerHTML = `
+        <div class="avatar">CC</div>
+        <div class="agent-col">
+          <div class="trace-box open">
+            <button class="trace-head" onclick="this.parentElement.classList.toggle('open')">
+              <span class="trace-left"><span class="pulse"></span><span class="t-label">LangGraph 正在拆解任务规划...</span></span>
+              <span>▾</span>
+            </button>
+            <div class="trace-body"></div>
+          </div>
+          <div class="md-body"></div>
+          <div class="cite-list"></div>
+          <div class="meta-foot"></div>
+        </div>`;
+      inner.appendChild(aDiv);
+
+      const btn = document.getElementById('chatSendBtn');
+      btn.disabled = true;
+      const scroll = document.getElementById('chatScroll');
+      scroll.scrollTop = scroll.scrollHeight;
+
+      const traceBody = aDiv.querySelector('.trace-body');
+      const tLabel = aDiv.querySelector('.t-label');
+      const pulse = aDiv.querySelector('.pulse');
+      const mdEl = aDiv.querySelector('.md-body');
+      let accText = '';
+
+      try {
+        const res = await fetch('/api/v1/chat/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, thread_id: currentThreadId })
+        });
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+          for (const frame of frames) {
+            const evMatch = frame.match(/^event:\s*(.+)$/m);
+            const dataMatch = frame.match(/^data:\s*(.+)$/m);
+            if (!evMatch || !dataMatch) continue;
+            const ev = evMatch[1].trim();
+            const payload = JSON.parse(dataMatch[1]);
+
+            if (ev === 'plan') {
+              currentThreadId = payload.thread_id;
+              tLabel.textContent = `已规划 ${payload.steps.length} 个执行步骤，正在调度工具...`;
+              traceBody.innerHTML = payload.steps.map((s, i) =>
+                `<div class="plan-step" id="step-${payload.trace_id}-${i+1}"><span class="step-dot"></span><div><strong>步骤 ${i+1}</strong> · ${s.description} <span class="step-code">${s.tool}</span></div></div>`
+              ).join('');
+            } else if (ev === 'tool_end') {
+              const row = document.createElement('div');
+              row.className = 'plan-step';
+              row.innerHTML = `<span class="step-dot done"></span><div>完成 <span class="step-code">${payload.tool}</span> (${payload.latency_ms}ms) · ${payload.ok ? '成功' : payload.error}</div>`;
+              traceBody.appendChild(row);
+            } else if (ev === 'token') {
+              accText += payload.delta;
+              mdEl.innerHTML = renderMd(accText);
+              scroll.scrollTop = scroll.scrollHeight;
+            } else if (ev === 'done') {
+              pulse.style.animation = 'none';
+              pulse.style.background = 'var(--green)';
+              tLabel.textContent = `LangGraph 执行完成 · TTFT ${payload.ttft_ms}ms · 总耗时 ${(payload.total_latency_ms/1000).toFixed(1)}s`;
+              aDiv.querySelector('.trace-box').classList.remove('open');
+              const cites = payload.citations || [];
+              if (cites.length) {
+                aDiv.querySelector('.cite-list').innerHTML = cites.map(c =>
+                  `<span class="cite-chip">[${c.rank}] ${c.source} · ${c.section_title}</span>`
+                ).join('');
+              }
+              aDiv.querySelector('.meta-foot').textContent = `${payload.trace_id} · thread=${payload.thread_id}`;
+              loadProfile();
+            }
+          }
+        }
+      } catch (e) {
+        mdEl.innerHTML = `<p style="color:var(--red);">流式连接异常：${e}</p>`;
+      } finally {
+        btn.disabled = false;
+        scroll.scrollTop = scroll.scrollHeight;
+      }
+    }
+
+    async function uploadResumeFile() {
+      const f = document.getElementById('resumeFile').files[0];
+      if (!f) return alert('请先选择一个 PDF / DOCX / MD 文件');
+      const fd = new FormData();
+      fd.append('file', f);
+      document.getElementById('resumeStatus').textContent = '解析中...';
+      const data = await (await fetch('/api/v1/resumes/upload', { method: 'POST', body: fd })).json();
+      latestResumeId = data.resume_id;
+      document.getElementById('resumeStatus').textContent = `已入库 ${latestResumeId} · 识别技能: ${(data.profile?.skills || []).join(', ')}`;
+      loadProfile();
+    }
+
+    async function submitResumeText() {
+      document.getElementById('resumeStatus').textContent = '结构化抽取中...';
+      const data = await (await fetch('/api/v1/resumes/text', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: 'pasted_resume.md', raw_text: document.getElementById('resumeText').value })
+      })).json();
+      latestResumeId = data.resume_id;
+      document.getElementById('resumeStatus').textContent = `已入库 ${latestResumeId} · 技能: ${(data.profile?.skills || []).join(', ')}`;
+      loadProfile();
+    }
+
+    async function submitJD() {
+      document.getElementById('jdStatus').textContent = '解析 JD 中...';
+      const data = await (await fetch('/api/v1/jds', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          company: document.getElementById('jdCompany').value,
+          title: document.getElementById('jdTitle').value,
+          raw_text: document.getElementById('jdText').value
+        })
+      })).json();
+      latestJdId = data.jd_id;
+      document.getElementById('jdStatus').textContent = `已入库 ${latestJdId} · 必备: ${(data.requirement?.must_have_skills || []).join(', ')}`;
+    }
+
+    async function runMatch() {
+      if (!latestResumeId || !latestJdId) return alert('请先解析简历和 JD！');
+      const btn = document.getElementById('matchBtn');
+      btn.disabled = true; btn.textContent = '计算中...';
+      const m = await (await fetch('/api/v1/match', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resume_id: latestResumeId, jd_id: latestJdId })
+      })).json();
+      btn.disabled = false; btn.textContent = '运行三维匹配分析';
+
+      const rewrites = (m.rewrite_suggestions || []).map(s => `
+        <div class="card" style="background:var(--bg-sb);margin-top:8px;">
+          <b>${s.project_name}</b>
+          <div style="font-size:12px;color:var(--text-muted);margin:4px 0;">原要点：${s.original_point}</div>
+          <div style="font-size:13px;color:var(--green);margin:4px 0;">改写后：${s.rewritten_point}</div>
+          <div style="font-size:12px;color:var(--text-sec);">原因：${s.reason}</div>
+        </div>`).join('');
+
+      document.getElementById('matchResult').innerHTML = `
+        <div style="font-size:26px;font-weight:700;font-family:var(--font-mono);color:var(--text);">${m.total_score} <span style="font-size:13px;font-weight:400;color:var(--text-muted);">/ 100（硬技能 ${m.hard_skill_score} · 项目相关 ${m.project_relevance_score} · 加分项 ${m.nice_to_have_score}）</span></div>
+        <div class="score-bar"><div class="score-fill" style="width:${m.total_score}%"></div></div>
+        <div class="tag-wrap">
+          ${m.matched_skills.map(s => `<span class="tag ok">已具备: ${s}</span>`).join('')}
+          ${m.missing_must_skills.map(s => `<span class="tag weak">硬性缺失: ${s}</span>`).join('')}
+          ${m.quick_win_skills.map(s => `<span class="tag warn">可速补: ${s}</span>`).join('')}
+        </div>
+        <div style="font-size:13px;margin:8px 0;">${m.relevance_reason}</div>
+        ${rewrites}`;
+    }
+
+    async function startInterview() {
+      const btn = document.getElementById('startIvBtn');
+      btn.disabled = true; btn.textContent = '出题中...';
+      const data = await (await fetch('/api/v1/interviews/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jd_id: latestJdId, mode: document.getElementById('ivMode').value })
+      })).json();
+      btn.disabled = false; btn.textContent = '开启新面试';
+      currentIvSessionId = data.session_id;
+      renderIvQuestion(data.current_q_idx, data.total_questions, data.current_question, null);
+    }
+
+    function renderIvQuestion(idx, total, qObj, review) {
+      const reviewHtml = review ? `
+        <div class="card" style="background:var(--bg-sb);">
+          <b>上一题点评（得分：${review.score} / 100）</b>
+          <p style="font-size:13px;margin:6px 0;"><strong>亮点：</strong>${review.strengths}</p>
+          <p style="font-size:13px;margin:6px 0;color:var(--amber);"><strong>不足：</strong>${review.gaps}</p>
+          <p style="font-size:13px;margin:6px 0;color:var(--green);"><strong>参考高分答法：</strong>${review.reference_answer}</p>
+        </div>` : '';
+      document.getElementById('ivArea').innerHTML = reviewHtml + `
+        <div class="card">
+          <div class="mono-sub" style="margin-bottom:6px;">第 ${idx}/${total} 题 · ${qObj.type}</div>
+          <h3 style="font-size:15.5px;line-height:1.5;">${qObj.question}</h3>
+          <textarea class="field" id="ivAnswer" placeholder="输入你的回答（答得太泛会触发 LangGraph 压力追问）..."></textarea>
+          <button class="btn btn-dark" id="ivSubBtn" onclick="submitIvAnswer()">提交回答</button>
+        </div>`;
+    }
+
+    async function submitIvAnswer() {
+      const ans = document.getElementById('ivAnswer').value.trim();
+      if (!ans) return;
+      const btn = document.getElementById('ivSubBtn');
+      btn.disabled = true; btn.textContent = '面试官评估中...';
+      const data = await (await fetch(`/api/v1/interviews/${currentIvSessionId}/answer`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answer: ans })
+      })).json();
+      if (data.status === 'completed' && data.report) {
+        const r = data.report;
+        document.getElementById('ivArea').innerHTML = `
+          <div class="card">
+            <h3>模拟面试复盘报告（综合得分：${r.overall_score} / 100）</h3>
+            <p style="font-size:13.5px;line-height:1.6;">${r.summary}</p>
+            <div class="profile-title" style="margin-top:10px;">薄弱知识点（已自动回写长期记忆）</div>
+            <div class="tag-wrap">${(r.weak_points || []).map(w => `<span class="tag weak">${w}</span>`).join('')}</div>
+            <div class="profile-title" style="margin-top:10px;">3 天补学计划</div>
+            <ul style="font-size:13px;">${(r.study_plan || []).map(s => `<li>${s}</li>`).join('')}</ul>
+          </div>`;
+        loadProfile();
+      } else {
+        renderIvQuestion(data.current_q_idx, data.total_questions, data.next_question, data.review);
+      }
+    }
+
+    async function loadKBDocs() {
+      const list = await (await fetch('/api/v1/kb/documents')).json();
+      document.getElementById('kbDocsList').innerHTML = list.map(d => `${d.source} (${d.chunks} chunks)`).join(' ｜ ');
+    }
+
+    async function searchKB() {
+      const res = await (await fetch('/api/v1/kb/search', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: document.getElementById('kbQuery').value, top_k: 4, mode: document.getElementById('kbMode').value })
+      })).json();
+      document.getElementById('kbResults').innerHTML = `<div class="mono-sub" style="margin-bottom:8px;">模式: ${res.mode} · 耗时: ${res.latency_ms}ms</div>` +
+        res.chunks.map(c => `
+          <div class="card" style="background:var(--bg-sb);padding:11px 13px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <strong>[${c.rank}] ${c.source} · ${c.section_title}</strong>
+              <span class="mono-sub">score=${c.score} ${JSON.stringify(c.retrieval_detail)}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-sec);margin-top:6px;white-space:pre-wrap;">${c.content}</div>
+          </div>`).join('');
+    }
+
+    async function createApp() {
+      await fetch('/api/v1/applications', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          company: document.getElementById('appCompany').value,
+          title: document.getElementById('appTitle').value,
+          jd_id: latestJdId,
+          status: document.getElementById('appStatus').value,
+          interview_time: document.getElementById('appTime').value
+        })
+      });
+      loadApps();
+    }
+
+    async function loadApps() {
+      const [list, stats] = await Promise.all([
+        (await fetch('/api/v1/applications')).json(),
+        (await fetch('/api/v1/applications/stats')).json()
+      ]);
+      document.getElementById('appStatsBar').textContent = `总投递: ${stats.total} ｜ 回复率: ${stats.reply_rate_pct}% ｜ 面试转化率: ${stats.interview_rate_pct}% ｜ 7天待跟进: ${stats.followup_due_count}`;
+      document.getElementById('appTableBody').innerHTML = list.map(a => `
+        <tr>
+          <td><strong>${a.company}</strong></td>
+          <td>${a.title}</td>
+          <td><span class="tag">${a.status}</span> ${a.needs_followup ? '<span class="tag warn">需跟进</span>' : ''}</td>
+          <td>${a.interview_time || '-'}</td>
+          <td><button class="btn btn-light" style="height:26px;font-size:11.5px;" onclick="genGreeting('${a.id}')">生成打招呼话术</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--text-muted);text-align:center;">暂无投递记录</td></tr>';
+    }
+
+    async function genGreeting(id) {
+      document.getElementById('greetingBox').innerHTML = '<span class="mono-sub">定制话术生成中...</span>';
+      const data = await (await fetch(`/api/v1/applications/${id}/greeting`, { method: 'POST' })).json();
+      document.getElementById('greetingBox').innerHTML = `<div class="card" style="background:var(--bg-sb);"><b>定制打招呼话术</b><p style="font-size:13px;margin:6px 0 0;">${data.greeting}</p></div>`;
+    }
+
+    async function boot() {
+      try {
+        const h = await (await fetch('/health')).json();
+        document.getElementById('modelTag').textContent = h.model;
+      } catch {}
+      loadProfile();
+    }
+    boot();
+  </script>
+</body>
+</html>

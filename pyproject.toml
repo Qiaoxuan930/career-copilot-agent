@@ -1,0 +1,31 @@
+[project]
+name = "career-copilot-agent"
+version = "0.1.0"
+description = "面向技术岗求职者的多工具规划型 AI Agent (LangGraph + Hybrid RAG + SSE)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "openai>=1.55.0",
+    "httpx>=0.27.0",
+    "loguru>=0.7.2",
+    "sqlalchemy[asyncio]>=2.0.35",
+    "aiosqlite>=0.20.0",
+    "pypdf>=5.1.0",
+    "python-docx>=1.1.2",
+    "jieba>=0.42.1",
+    "rank-bm25>=0.2.2",
+    "langgraph>=0.2.60",
+    "langchain-core>=0.3.28",
+    "langchain-openai>=0.2.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]

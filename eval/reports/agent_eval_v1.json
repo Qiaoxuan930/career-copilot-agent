@@ -1,0 +1,183 @@
+{
+  "summary": {
+    "total_cases": 11,
+    "exception_count": 1,
+    "task_success_rate_pct": 100.0,
+    "avg_steps": 1.73,
+    "avg_sse_ttft_ms": 114684,
+    "p95_total_latency_ms": 290221
+  },
+  "details": [
+    {
+      "id": "A01",
+      "type": "compound_prep",
+      "expected_tools": [
+        "query_applications",
+        "analyze_resume_jd_gap",
+        "search_interview_kb"
+      ],
+      "actual_tools": [
+        "query_applications",
+        "analyze_resume_jd_gap",
+        "search_interview_kb",
+        "generate_mock_questions"
+      ],
+      "task_success": true,
+      "steps": 4,
+      "ttft_ms": 113348,
+      "total_latency_ms": 148983
+    },
+    {
+      "id": "A02",
+      "type": "compound_prep",
+      "expected_tools": [
+        "analyze_resume_jd_gap",
+        "search_interview_kb"
+      ],
+      "actual_tools": [
+        "analyze_resume_jd_gap",
+        "search_interview_kb"
+      ],
+      "task_success": true,
+      "steps": 2,
+      "ttft_ms": null,
+      "total_latency_ms": 266931
+    },
+    {
+      "id": "A03",
+      "type": "compound_prep",
+      "expected_tools": [
+        "query_applications",
+        "analyze_resume_jd_gap",
+        "generate_mock_questions"
+      ],
+      "actual_tools": [
+        "query_applications",
+        "analyze_resume_jd_gap",
+        "search_interview_kb",
+        "generate_mock_questions"
+      ],
+      "task_success": true,
+      "steps": 4,
+      "ttft_ms": null,
+      "total_latency_ms": 281273
+    },
+    {
+      "id": "A04",
+      "type": "rag_qa",
+      "expected_tools": [
+        "search_interview_kb"
+      ],
+      "actual_tools": [
+        "search_interview_kb"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": 116020,
+      "total_latency_ms": 142753
+    },
+    {
+      "id": "A05",
+      "type": "rag_qa",
+      "expected_tools": [
+        "search_interview_kb"
+      ],
+      "actual_tools": [
+        "search_interview_kb"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": null,
+      "total_latency_ms": 71097
+    },
+    {
+      "id": "A06",
+      "type": "rag_qa",
+      "expected_tools": [
+        "search_interview_kb"
+      ],
+      "actual_tools": [
+        "search_interview_kb"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": null,
+      "total_latency_ms": 77630
+    },
+    {
+      "id": "A08",
+      "type": "rag_qa",
+      "expected_tools": [
+        "search_interview_kb"
+      ],
+      "actual_tools": [
+        "search_interview_kb"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": null,
+      "total_latency_ms": 74318
+    },
+    {
+      "id": "A09",
+      "type": "app_query",
+      "expected_tools": [
+        "query_applications"
+      ],
+      "actual_tools": [
+        "query_applications"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": null,
+      "total_latency_ms": 32949
+    },
+    {
+      "id": "A10",
+      "type": "app_query",
+      "expected_tools": [
+        "query_applications"
+      ],
+      "actual_tools": [
+        "query_applications"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": null,
+      "total_latency_ms": 34207
+    },
+    {
+      "id": "A11",
+      "type": "gap_analysis",
+      "expected_tools": [
+        "analyze_resume_jd_gap"
+      ],
+      "actual_tools": [
+        "analyze_resume_jd_gap"
+      ],
+      "task_success": true,
+      "steps": 1,
+      "ttft_ms": null,
+      "total_latency_ms": 35838
+    },
+    {
+      "id": "A12",
+      "type": "mock_gen",
+      "expected_tools": [
+        "search_interview_kb",
+        "generate_mock_questions"
+      ],
+      "actual_tools": [
+        "search_interview_kb",
+        "generate_mock_questions"
+      ],
+      "task_success": true,
+      "steps": 2,
+      "ttft_ms": null,
+      "total_latency_ms": 290221
+    }
+  ],
+  "errors": [
+    "Request timed out."
+  ]
+}
