@@ -15,10 +15,12 @@ RUN mkdir -p app && touch app/__init__.py && \
     pip install --upgrade pip && \
     pip install ".[postgres]"
 
-# 2. 再拷贝业务源码与内置面经知识库
+# 2. 再拷贝业务源码与内置面经知识库（移除空占位包，直接从 /app/app 加载确保相对路径正确）
 COPY app ./app
 COPY data/kb_seed ./data/kb_seed
-RUN mkdir -p data/kb_user && pip install --no-deps .
+RUN mkdir -p data/kb_user && pip uninstall -y career-copilot-agent
+
+ENV PYTHONPATH=/app
 
 # 3. 生产安全最佳实践：使用非 root 用户运行服务
 RUN adduser --disabled-password --gecos "" appuser && \
