@@ -527,23 +527,23 @@
     <nav class="nav-list">
       <button class="nav-item active" id="nav-chat" onclick="switchView('chat')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        智能体备考助手
+        备考助手
       </button>
       <button class="nav-item" id="nav-match" onclick="switchView('match')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-        简历与 JD 匹配
+        简历诊断
       </button>
       <button class="nav-item" id="nav-interview" onclick="switchView('interview')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-        压力模拟面试间
+        模拟面试
       </button>
       <button class="nav-item" id="nav-kb" onclick="switchView('kb')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        Hybrid RAG 知识库
+        面经知识库
       </button>
       <button class="nav-item" id="nav-apps" onclick="switchView('apps')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        投递进度漏斗
+        投递管理
       </button>
     </nav>
 
@@ -551,15 +551,15 @@
 
     <div class="profile-card">
       <div>
-        <div class="mini-label">长期用户画像（跨会话记忆）</div>
+        <div class="mini-label">个人求职档案</div>
         <div id="profileRole" style="font-size:13px;font-weight:600;">大模型应用开发实习生</div>
       </div>
       <div>
-        <div class="mini-label">已识别技能树</div>
-        <div class="tag-wrap" id="profileSkills"><span class="mono-sub">上传简历自动同步</span></div>
+        <div class="mini-label">技能标签</div>
+        <div class="tag-wrap" id="profileSkills"><span class="mono-sub">上传简历后同步</span></div>
       </div>
       <div>
-        <div class="mini-label">历史薄弱知识点</div>
+        <div class="mini-label">待补强知识点</div>
         <div class="tag-wrap" id="profileWeak"><span class="mono-sub">暂无记录</span></div>
       </div>
     </div>
@@ -571,36 +571,35 @@
   </aside>
 
   <main class="main">
-    <!-- ========== 1. 智能体备考助手（真 SSE 流式） ========== -->
+    <!-- ========== 1. 备考助手 ========== -->
     <section class="view active" id="view-chat">
       <div class="view-head">
         <div class="view-head-left">
-          <h2>智能体任务规划与备考助手</h2>
-          <span class="head-pill">LangGraph StateGraph · SSE</span>
+          <h2>备考助手</h2>
         </div>
         <button class="btn btn-light btn-sm" onclick="resetChat()">新建会话</button>
       </div>
       <div class="chat-scroll" id="chatScroll">
         <div class="chat-inner" id="chatInner">
           <div class="welcome" id="welcomeView">
-            <h1>今天想推进哪一项求职准备？</h1>
-            <p>基于 LangGraph 规划-执行状态机与中文 Hybrid RAG 知识库，一句话自动串联投递查询、简历缺口分析与面经引用押题。</p>
+            <h1>今天准备哪场面试？</h1>
+            <p>整合简历诊断、面经检索、模拟面试与投递进度，一站式整理复习重点。</p>
             <div class="preset-grid">
               <div class="preset-card" onclick="sendPreset('帮我准备明天字节跳动大模型应用实习的一面，查投递、分析简历缺口、检索高频面经并给出押题清单')">
-                <div class="preset-top"><b>一句话准备明天一面</b><span class="preset-badge">4 步规划</span></div>
-                <div class="preset-desc">串联查投递 → 简历缺口 → Hybrid RAG → 定制押题</div>
+                <div class="preset-top"><b>准备明天的一面</b><span class="preset-badge">面试备考</span></div>
+                <div class="preset-desc">结合投递记录与简历缺口，整理押题和复习清单</div>
               </div>
               <div class="preset-card" onclick="sendPreset('为什么 RAG 需要 BM25 混合检索？RRF 公式里 k=60 有什么作用？')">
-                <div class="preset-top"><b>面经知识库溯源问答</b><span class="preset-badge">Hybrid RAG</span></div>
-                <div class="preset-desc">BM25 + Dense + RRF + Rerank 检索并标注 [1][2] 出处</div>
+                <div class="preset-top"><b>检索面经与八股</b><span class="preset-badge">知识库</span></div>
+                <div class="preset-desc">查询混合检索与 RRF 原理，并附带资料原文出处</div>
               </div>
               <div class="preset-card" onclick="sendPreset('面试官问我 Function Calling 底层工作原理和 LangGraph 选型怎么答？')">
-                <div class="preset-top"><b>Agent 架构高频考点</b><span class="preset-badge">面试速答</span></div>
-                <div class="preset-desc">基于内置面经库提炼结构化高分回答框架</div>
+                <div class="preset-top"><b>梳理高频答题思路</b><span class="preset-badge">考点速查</span></div>
+                <div class="preset-desc">整理 Function Calling 与框架选型的回答要点</div>
               </div>
               <div class="preset-card" onclick="sendPreset('查一下我目前的投递进度，并给出接下来的跟进建议')">
-                <div class="preset-top"><b>投递状态与跟进建议</b><span class="preset-badge">Tool Call</span></div>
-                <div class="preset-desc">读取投递状态机汇总面试日程与待跟进项</div>
+                <div class="preset-top"><b>查看当前投递进度</b><span class="preset-badge">投递管理</span></div>
+                <div class="preset-desc">汇总近期面试日程与需要跟进的岗位</div>
               </div>
             </div>
           </div>
@@ -608,24 +607,23 @@
       </div>
       <div class="composer-wrap">
         <div class="composer-box">
-          <textarea id="chatInput" rows="1" placeholder="输入求职指令，例如：帮我准备明天字节跳动的一面..." oninput="autoGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="输入问题或任务，例如：帮我准备明天字节跳动的一面..." oninput="autoGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
           <button class="send-circle" id="chatSendBtn" onclick="sendChat()" title="发送 (Enter)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
           </button>
         </div>
         <div class="composer-foot">
-          <span id="chatFootInfo">LangGraph 短期记忆与长期用户画像已开启</span>
+          <span id="chatFootInfo">已关联你的简历与历史备考记录</span>
           <span>Enter 发送 · Shift+Enter 换行</span>
         </div>
       </div>
     </section>
 
-    <!-- ========== 2. 简历与 JD 匹配 ========== -->
+    <!-- ========== 2. 简历诊断 ========== -->
     <section class="view" id="view-match">
       <div class="view-head">
         <div class="view-head-left">
-          <h2>简历解析与可解释三维匹配</h2>
-          <span class="head-pill">硬技能 45% · 项目 35% · 加分项 20%</span>
+          <h2>简历诊断与岗位匹配</h2>
         </div>
       </div>
       <div class="page-body">
@@ -668,12 +666,11 @@
       </div>
     </section>
 
-    <!-- ========== 3. 压力模拟面试间 ========== -->
+    <!-- ========== 3. 模拟面试 ========== -->
     <section class="view" id="view-interview">
       <div class="view-head">
         <div class="view-head-left">
-          <h2>压力模拟面试间</h2>
-          <span class="head-pill">LangGraph 条件追问子图 · 最多 2 轮深挖</span>
+          <h2>模拟面试</h2>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <select id="ivMode" class="inline-select">
@@ -681,38 +678,37 @@
             <option value="项目深挖">项目深挖</option>
             <option value="技术二面">技术二面</option>
           </select>
-          <button class="btn btn-dark btn-sm" id="startIvBtn" onclick="startInterview()">开启模拟面试</button>
+          <button class="btn btn-dark btn-sm" id="startIvBtn" onclick="startInterview()">开始面试</button>
         </div>
       </div>
       <div class="page-body">
         <div class="iv-timeline" id="ivTimeline">
           <div class="card" style="color:var(--text-muted);font-size:13.5px;">
-            点击右上角<strong>开启模拟面试</strong>，面试官将结合你的最新简历与目标岗位 JD 生成 4 道定制题目。若单题回答得分低于 75 分，LangGraph 子图将自动触发最多 2 轮压力追问，结束后生成复盘报告并把薄弱点自动回写长期画像。
+            点击右上角<strong>开始面试</strong>，将根据你的简历与目标岗位生成 4 道面试题。回答不够充分时面试官会继续追问，结束后生成复盘报告与复习建议。
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== 4. Hybrid RAG 知识库与三路消融对比 ========== -->
+    <!-- ========== 4. 面经知识库 ========== -->
     <section class="view" id="view-kb">
       <div class="view-head">
         <div class="view-head-left">
-          <h2>Hybrid RAG 求职知识库</h2>
-          <span class="head-pill">jieba BM25 + Dense + RRF (k=60) + Rerank</span>
+          <h2>面经知识库</h2>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <input type="file" id="kbUploadFile" accept=".md,.txt,.pdf,.docx" style="display:none;" onchange="uploadKBFile()" />
-          <button class="btn btn-light btn-sm" onclick="document.getElementById('kbUploadFile').click()">上传扩充文档</button>
+          <button class="btn btn-light btn-sm" onclick="document.getElementById('kbUploadFile').click()">上传文档</button>
         </div>
       </div>
       <div class="page-body">
         <div class="container">
           <div class="card">
-            <div class="card-title"><span>在线检索与三路消融同屏对比</span><span class="mono-sub" id="kbDocSummary">加载中...</span></div>
+            <div class="card-title"><span>知识库检索</span><span class="mono-sub" id="kbDocSummary">加载中...</span></div>
             <div style="display:flex;gap:8px;margin-bottom:10px;">
               <input class="field" id="kbQuery" style="flex:1;" value="Redis SETNX 怎么防重复退款？" onkeydown="if(event.key==='Enter') compareThreeModes()" />
-              <button class="btn btn-dark" onclick="compareThreeModes()">三路消融同屏对比</button>
-              <button class="btn btn-light" onclick="askKBWithCitations()">带引用问答</button>
+              <button class="btn btn-dark" onclick="compareThreeModes()">对比检索效果</button>
+              <button class="btn btn-light" onclick="askKBWithCitations()">知识库问答</button>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
               <button class="btn btn-light btn-sm" onclick="quickKB('Redis SETNX 怎么防重复退款？')">SETNX 幂等锁</button>
@@ -727,12 +723,11 @@
       </div>
     </section>
 
-    <!-- ========== 5. 投递进度漏斗 ========== -->
+    <!-- ========== 5. 投递管理 ========== -->
     <section class="view" id="view-apps">
       <div class="view-head">
         <div class="view-head-left">
-          <h2>投递状态机与转化漏斗</h2>
-          <span class="head-pill">7 天未推进自动预警</span>
+          <h2>投递管理</h2>
         </div>
       </div>
       <div class="page-body">
@@ -872,7 +867,7 @@
         <div class="agent-col">
           <div class="trace-box open">
             <button class="trace-head" onclick="this.parentElement.classList.toggle('open')">
-              <span class="trace-left"><span class="pulse"></span><span class="t-label">LangGraph 正在拆解执行计划...</span></span>
+              <span class="trace-left"><span class="pulse"></span><span class="t-label">正在思考并规划步骤...</span></span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="trace-body"></div>
@@ -939,7 +934,7 @@
             } else if (ev === 'done') {
               pulse.style.animation = 'none';
               pulse.style.background = 'var(--green)';
-              tLabel.textContent = `执行完成 · ${(payload.total_latency_ms / 1000).toFixed(1)}s（点击展开规划与工具轨迹）`;
+              tLabel.textContent = `已完成 · ${(payload.total_latency_ms / 1000).toFixed(1)}s（查看执行步骤）`;
               aDiv.querySelector('.trace-box').classList.remove('open');
               const cites = payload.citations || [];
               if (cites.length) {
@@ -1080,7 +1075,7 @@
       card.className = 'iv-q-card' + (isFollowUp ? ' followup' : '');
       card.innerHTML = `
         <div class="mono-sub" style="margin-bottom:6px;color:${isFollowUp ? 'var(--amber)' : 'var(--text-muted)'};">
-          ${isFollowUp ? 'LangGraph 条件边触发 · ' : `第 ${idx}/${total} 题 · `}${qObj.type}
+          ${isFollowUp ? '追问 · ' : `第 ${idx}/${total} 题 · `}${qObj.type}
         </div>
         <div style="font-size:15px;font-weight:600;line-height:1.55;">${qObj.question}</div>`;
       tl.appendChild(card);
@@ -1173,9 +1168,9 @@
       if (!q) return;
       document.getElementById('kbAskBox').innerHTML = '';
       const modes = [
-        { key: 'dense', label: 'A. Dense 纯向量基线', best: false },
-        { key: 'hybrid', label: 'B. BM25 + Dense + RRF', best: false },
-        { key: 'hybrid_rerank', label: 'C. Hybrid + Rerank 精排', best: true }
+        { key: 'dense', label: '纯向量检索', best: false },
+        { key: 'hybrid', label: '混合检索 (BM25 + 向量)', best: false },
+        { key: 'hybrid_rerank', label: '混合检索 + 重排', best: true }
       ];
       const results = await Promise.all(modes.map(m =>
         fetch('/api/v1/kb/search', {
