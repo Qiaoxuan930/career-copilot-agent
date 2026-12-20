@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: career-copilot-app
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "false"
+      DATABASE_URL: postgresql+psycopg://career:career123@postgres:5432/career_copilot
+    volumes:
+      - career_kb_user:/app/data/kb_user
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: career-copilot-postgres
+    environment:
+      POSTGRES_USER: career
+      POSTGRES_PASSWORD: career123
+      POSTGRES_DB: career_copilot
+    ports:
+      - "5433:5432"
+    volumes:
+      - career_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U career -d career_copilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  career_pg_data:
+  career_kb_user:

@@ -105,12 +105,13 @@ flowchart TB
 | **整体通过率（含上游超时）** | **`91.67%` (11/12)** | 仅 1 条因上游推理模型 API 读超时异常 |
 | **有效任务一次完成率** | **`100.00%` (11/11)** | 覆盖 4 步复合备考、RAG 问答、投递查询、缺口分析全场景 |
 | **平均工具调用步数** | **`1.73` 步** | 单步问答 1 步直达，复杂面试备考精准拆解串联 4 步工具 |
-| **自动化单元测试** | **`5/5` Passed** | 0 API 成本验证同义词匹配、Hybrid RAG、主状态机与面试追问上限 |
+| **自动化单元测试** | **`7/7` Passed** | 0 API 成本验证同义词匹配、Hybrid RAG、主状态机、面试追问、会话持久化与知识库读写 |
 
 ---
 
 ## Quick Start
 
+### 1. 本地零配置启动
 ```bash
 git clone https://github.com/<your-username>/career-copilot-agent.git
 cd career-copilot-agent
@@ -125,15 +126,22 @@ cp .env.example .env   # 填入 OpenAI 兼容 API Key（阿里云百炼 / DeepSe
 uvicorn app.main:app --reload --port 8001
 ```
 启动后访问：
-- **多视图交互工作台**：`http://127.0.0.1:8001/`（智能体备考 / 简历匹配 / 模拟面试间 / Hybrid RAG 检索对比 / 投递漏斗）
+- **多视图交互工作台**：`http://127.0.0.1:8001/`（备考助手 / 简历诊断 / 模拟面试 / 面经知识库 / 投递管理）
 - **Swagger OpenAPI 文档**：`http://127.0.0.1:8001/docs`
+
+### 2. Docker Compose 一键容器化部署（FastAPI + PostgreSQL 16）
+```bash
+cp .env.example .env   # 填入你的 LLM_API_KEY
+docker compose up -d --build
+```
+容器会自动建好 PostgreSQL 16 表结构并通过持久化卷保存数据库与个人知识库笔记，启动后直接访问 `http://127.0.0.1:8001/`。
 
 ---
 
 ## Testing & Evaluation
 
 ```bash
-# 1. 运行 0 API 成本单元测试（5/5 全绿）
+# 1. 运行 0 API 成本单元测试（7/7 全绿）
 pytest -v
 
 # 2. 复现 30 题 Hybrid RAG 三组消融实验
