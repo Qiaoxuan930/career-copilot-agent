@@ -80,7 +80,7 @@ class UserProfile(Base):
     __tablename__ = "user_profiles"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default="default_user")
-    target_role: Mapped[str] = mapped_column(String(128), default="大模型应用开发实习生")
+    target_role: Mapped[str] = mapped_column(String(128), default="")
     skill_tags_json: Mapped[list[str]] = mapped_column(JSON, default=list)
     weak_points_json: Mapped[list[str]] = mapped_column(JSON, default=list)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)

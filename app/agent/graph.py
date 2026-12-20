@@ -81,12 +81,12 @@ def build_career_graph(
         up = await db.get(UserProfile, "default_user")
         profile_dict = (
             {
-                "target_role": up.target_role,
+                "target_role": up.target_role or "未设置",
                 "skills": up.skill_tags_json,
                 "weak_points": up.weak_points_json,
             }
             if up
-            else {"target_role": "大模型应用开发实习生", "skills": [], "weak_points": []}
+            else {"target_role": "未设置", "skills": [], "weak_points": []}
         )
         resume = (await db.execute(select(Resume).where(Resume.is_active.is_(True)).limit(1))).scalar_one_or_none()
         resume_summary = (

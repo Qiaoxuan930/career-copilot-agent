@@ -125,12 +125,47 @@ async def delete_chat_session(
     return {"status": "deleted", "thread_id": thread_id}
 
 
+class UpdateProfileRequest(BaseModel):
+    target_role: str = Field(default="", max_length=128, description="目标求职岗位")
+    skills: list[str] = Field(default_factory=list, description="技能标签列表")
+    weak_points: list[str] = Field(default_factory=list, description="待补强知识点列表")
+
+
 @router.get("/profile")
 async def get_long_term_profile(db: AsyncSession = Depends(get_db_session)) -> dict[str, Any]:
     """查看长期用户画像记忆（目标岗位、技能树、历史薄弱知识点）"""
     up = await db.get(UserProfile, "default_user")
     if not up:
-        return {"target_role": "大模型应用开发实习生", "skills": [], "weak_points": []}
+        return {"target_role": "", "skills": [], "weak_points": []}
+    return {
+        "target_role": up.target_role or "",
+        "skills": up.skill_tags_json or [],
+        "weak_points": up.weak_points_json or [],
+    }
+
+
+@router.put("/profile")
+async def update_long_term_profile(
+    req: UpdateProfileRequest,
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """更新个人求职档案（目标岗位、技能标签、待补强知识点）"""
+    clean_skills = list(dict.fromkeys(s.strip() for s in req.skills if s.strip()))[:30]
+    clean_weak = list(dict.fromkeys(w.strip() for w in req.weak_points if w.strip()))[:20]
+    up = await db.get(UserProfile, "default_user")
+    if not up:
+        up = UserProfile(
+            id="default_user",
+            target_role=req.target_role.strip(),
+            skill_tags_json=clean_skills,
+            weak_points_json=clean_weak,
+        )
+        db.add(up)
+    else:
+        up.target_role = req.target_role.strip()
+        up.skill_tags_json = clean_skills
+        up.weak_points_json = clean_weak
+    await db.commit()
     return {
         "target_role": up.target_role,
         "skills": up.skill_tags_json,

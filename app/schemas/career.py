@@ -16,7 +16,7 @@ class ProjectItem(BaseModel):
 class ResumeProfile(BaseModel):
     name: str = Field(default="候选人", description="姓名或称呼")
     education: str = Field(default="", description="学历、学校与专业摘要")
-    target_role: str = Field(default="大模型应用开发实习生", description="求职意向")
+    target_role: str = Field(default="", description="求职意向（简历未明确写明则留空）")
     skills: list[str] = Field(default_factory=list, description="掌握的技术栈与工具列表")
     projects: list[ProjectItem] = Field(default_factory=list, description="核心项目经历")
     internships: list[str] = Field(default_factory=list, description="实习或工作经历摘要")

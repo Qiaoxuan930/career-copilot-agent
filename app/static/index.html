@@ -800,12 +800,15 @@
 
     <div class="profile-card">
       <div>
-        <div class="mini-label">个人求职档案</div>
-        <div id="profileRole" style="font-size:13px;font-weight:600;">大模型应用开发实习生</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div class="mini-label" style="margin:0;">个人求职档案</div>
+          <button class="btn btn-light btn-sm" style="height:20px;padding:0 7px;font-size:11px;" onclick="openProfileModal()">编辑</button>
+        </div>
+        <div id="profileRole" style="font-size:13px;font-weight:600;cursor:pointer;" onclick="openProfileModal()">未设置目标岗位</div>
       </div>
       <div>
         <div class="mini-label">技能标签</div>
-        <div class="tag-wrap" id="profileSkills"><span class="mono-sub">上传简历后同步</span></div>
+        <div class="tag-wrap" id="profileSkills"><span class="mono-sub">上传简历或点击编辑</span></div>
       </div>
       <div>
         <div class="mini-label">待补强知识点</div>
@@ -1084,6 +1087,38 @@
         </div>
       </div>
     </section>
+
+    <!-- 编辑个人求职档案弹窗 -->
+    <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
+      <div class="modal-card" style="max-width:500px;">
+        <div class="card-title" style="margin-bottom:14px;">
+          <span>编辑个人求职档案</span>
+          <button class="btn btn-light btn-sm" onclick="closeProfileModal()">关闭</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div class="mini-label">目标岗位</div>
+          <input class="field" id="editTargetRole" placeholder="例如：后端开发实习生 / 前端工程师 / 大模型应用开发" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-light btn-sm" onclick="document.getElementById('editTargetRole').value='后端开发实习生'">后端开发</button>
+            <button class="btn btn-light btn-sm" onclick="document.getElementById('editTargetRole').value='大模型应用开发实习生'">大模型应用</button>
+            <button class="btn btn-light btn-sm" onclick="document.getElementById('editTargetRole').value='前端开发实习生'">前端开发</button>
+            <button class="btn btn-light btn-sm" onclick="document.getElementById('editTargetRole').value='全栈开发工程师'">全栈开发</button>
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div class="mini-label">技能标签（用逗号分隔）</div>
+          <input class="field" id="editSkills" placeholder="例如：Python, FastAPI, PostgreSQL, Redis, Docker" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="mini-label">待补强知识点（用逗号分隔，已掌握可直接删掉）</div>
+          <input class="field" id="editWeakPoints" placeholder="例如：Redis 分布式锁, SQL 索引优化" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-light" onclick="closeProfileModal()">取消</button>
+          <button class="btn btn-dark" id="saveProfileBtn" onclick="saveProfile()">保存档案</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -1125,13 +1160,56 @@
       return html;
     }
 
+    let currentProfileCache = { target_role: '', skills: [], weak_points: [] };
+
     async function loadProfile() {
       try {
         const p = await (await fetch('/api/v1/chat/profile')).json();
-        document.getElementById('profileRole').textContent = p.target_role || '大模型应用开发实习生';
-        document.getElementById('profileSkills').innerHTML = (p.skills || []).slice(0, 12).map(s => `<span class="tag">${s}</span>`).join('') || '<span class="mono-sub">上传简历自动同步</span>';
-        document.getElementById('profileWeak').innerHTML = (p.weak_points || []).map(w => `<span class="tag weak">${w}</span>`).join('') || '<span class="mono-sub">暂无记录</span>';
+        currentProfileCache = p;
+        const roleEl = document.getElementById('profileRole');
+        if (p.target_role) {
+          roleEl.textContent = p.target_role;
+          roleEl.style.color = 'var(--text)';
+          roleEl.style.fontWeight = '600';
+        } else {
+          roleEl.textContent = '未设置目标岗位（点击编辑）';
+          roleEl.style.color = 'var(--text-muted)';
+          roleEl.style.fontWeight = '400';
+        }
+        document.getElementById('profileSkills').innerHTML = (p.skills || []).slice(0, 12).map(s => `<span class="tag">${escHtml(s)}</span>`).join('') || '<span class="mono-sub">上传简历或点击编辑</span>';
+        document.getElementById('profileWeak').innerHTML = (p.weak_points || []).map(w => `<span class="tag weak">${escHtml(w)}</span>`).join('') || '<span class="mono-sub">暂无记录</span>';
       } catch {}
+    }
+
+    function openProfileModal() {
+      document.getElementById('editTargetRole').value = currentProfileCache.target_role || '';
+      document.getElementById('editSkills').value = (currentProfileCache.skills || []).join(', ');
+      document.getElementById('editWeakPoints').value = (currentProfileCache.weak_points || []).join(', ');
+      document.getElementById('profileModal').classList.add('open');
+      document.getElementById('editTargetRole').focus();
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+
+    async function saveProfile() {
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true; btn.textContent = '保存中...';
+      const splitTags = s => s.split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean);
+      const res = await fetch('/api/v1/chat/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_role: document.getElementById('editTargetRole').value.trim(),
+          skills: splitTags(document.getElementById('editSkills').value),
+          weak_points: splitTags(document.getElementById('editWeakPoints').value)
+        })
+      });
+      btn.disabled = false; btn.textContent = '保存档案';
+      if (!res.ok) return alert('保存失败');
+      closeProfileModal();
+      await loadProfile();
     }
 
     function resetChat() {

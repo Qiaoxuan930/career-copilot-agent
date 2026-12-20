@@ -38,8 +38,10 @@ async def start_interview(
     if not jd:
         jd = (await db.execute(select(JobDescription).order_by(JobDescription.created_at.desc()).limit(1))).scalar_one_or_none()
 
-    resume_summary = str(resume.parsed_json) if resume else "Python / FastAPI / Agent / RAG 方向实习候选人"
-    jd_summary = str(jd.parsed_json) if jd else "大模型应用开发实习生（考察 RAG、Agent、FastAPI、数据库与评测）"
+    up = await db.get(UserProfile, "default_user")
+    fallback_role = (up.target_role if up and up.target_role else "通用软件/技术岗位")
+    resume_summary = str(resume.parsed_json) if resume else f"应聘方向：{fallback_role}，技能：{(up.skill_tags_json if up else [])}"
+    jd_summary = str(jd.parsed_json) if jd else f"{fallback_role}（结合候选人经历考察核心工程基础与项目深挖）"
 
     questions = await generate_interview_questions(llm, resume_summary, jd_summary, req.mode)
     sid = f"iv_{uuid.uuid4().hex[:8]}"
@@ -88,7 +90,8 @@ async def submit_answer(
         current_q_text = history[-1]["follow_up_question"]
 
     jd = await db.get(JobDescription, session.jd_id) if session.jd_id else None
-    jd_ctx = str(jd.parsed_json) if jd else "大模型应用开发实习生"
+    up = await db.get(UserProfile, "default_user")
+    jd_ctx = str(jd.parsed_json) if jd else ((up.target_role if up and up.target_role else "通用技术岗位"))
 
     subgraph = build_interview_eval_subgraph(llm)
     preview_history = history + [{"q": current_q_text, "a": req.answer}]
