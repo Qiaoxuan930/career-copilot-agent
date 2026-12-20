@@ -177,3 +177,29 @@ async def test_chat_session_persistence_crud():
         assert exc.value.status_code == 404
 
     await engine.dispose()
+
+
+def test_kb_document_reader_and_crud():
+    rag = HybridRAGService()
+    rag.load_seed_documents()
+
+    docs = rag.list_documents()
+    assert len(docs) >= 5
+    first = docs[0]
+    assert first["title"] and first["chunks"] > 0 and first["is_builtin"] is True
+
+    detail = rag.get_document(first["source"])
+    assert detail is not None
+    assert len(detail["chunks"]) == first["chunks"]
+
+    # 内置文档受保护不可删除
+    with pytest.raises(ValueError):
+        rag.delete_document(first["source"])
+
+    # 用户新增笔记支持检索、阅读与删除（不落盘测试）
+    added = rag.add_document("my_note.md", "# 字节一面复盘\n\n## Redis 分布式锁\n使用 SETNX + EX 防止重复退款。", is_builtin=False, persist=False)
+    assert added >= 1
+    note = rag.get_document("my_note.md")
+    assert note is not None and note["title"] == "字节一面复盘" and note["is_builtin"] is False
+    assert rag.delete_document("my_note.md") is True
+    assert rag.get_document("my_note.md") is None

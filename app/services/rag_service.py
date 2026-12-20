@@ -33,6 +33,7 @@ jieba.setLogLevel(20)
 RetrievalMode = Literal["dense", "bm25", "hybrid", "hybrid_rerank"]
 
 SEED_KB_DIR = Path(__file__).resolve().parents[2] / "data" / "kb_seed"
+USER_KB_DIR = Path(__file__).resolve().parents[2] / "data" / "kb_user"
 
 # 常见求职/技术领域同义概念扩展词典（用于模拟语义向量空间对同义表达的语义对齐能力）
 SEMANTIC_SYNONYM_GROUPS: list[set[str]] = [
@@ -190,35 +191,78 @@ class HybridRAGService:
         self._chunks: list[KBChunk] = []
         self._bm25: BM25Okapi | None = None
         self._sources: set[str] = set()
+        self._doc_meta: dict[str, dict[str, Any]] = {}
+
+    @staticmethod
+    def _extract_doc_title(source: str, text: str) -> str:
+        for line in text.splitlines():
+            m = re.match(r"^#\s+(.+)$", line.strip())
+            if m:
+                return m.group(1).strip()
+        stem = Path(source).stem
+        return re.sub(r"^\d+[-_.\s]*", "", stem) or stem
+
+    @staticmethod
+    def _sanitize_filename(filename: str) -> str:
+        name = Path(filename).name.strip()
+        name = re.sub(r'[\\/:*?"<>|]+', "_", name)
+        if not name:
+            name = "note.md"
+        if "." not in name:
+            name += ".md"
+        return name
 
     def load_seed_documents(self) -> int:
-        if not SEED_KB_DIR.exists():
-            return 0
         count = 0
-        for md_file in sorted(SEED_KB_DIR.glob("*.md")):
-            text = md_file.read_text(encoding="utf-8")
-            count += self.add_document(md_file.name, text)
-        logger.info("HybridRAG loaded {} seed chunks from {} files", count, len(self._sources))
+        if SEED_KB_DIR.exists():
+            for md_file in sorted(SEED_KB_DIR.glob("*.md")):
+                text = md_file.read_text(encoding="utf-8")
+                count += self.add_document(md_file.name, text, is_builtin=True, persist=False)
+        if USER_KB_DIR.exists():
+            for md_file in sorted(USER_KB_DIR.glob("*.md")):
+                text = md_file.read_text(encoding="utf-8")
+                count += self.add_document(md_file.name, text, is_builtin=False, persist=False)
+        logger.info("HybridRAG loaded {} chunks from {} files", count, len(self._sources))
         return count
 
-    def add_document(self, source: str, text: str) -> int:
+    def add_document(
+        self,
+        source: str,
+        text: str,
+        *,
+        is_builtin: bool = False,
+        persist: bool = False,
+    ) -> int:
+        safe_source = source if is_builtin else self._sanitize_filename(source)
         # 若同名文档已存在，先替换旧切片防重复
-        self._chunks = [c for c in self._chunks if c.source != source]
-        pieces = split_markdown_with_headers(source, text)
+        self._chunks = [c for c in self._chunks if c.source != safe_source]
+        pieces = split_markdown_with_headers(safe_source, text)
         for idx, (title, content) in enumerate(pieces, start=1):
-            chunk_id = f"{Path(source).stem}#{idx}"
+            chunk_id = f"{Path(safe_source).stem}#{idx}"
             tokens = tokenize_zh(content)
             self._chunks.append(
                 KBChunk(
                     chunk_id=chunk_id,
-                    source=source,
+                    source=safe_source,
                     section_title=title,
                     content=content,
                     tokens=tokens,
                     dense_vec=_build_dense_vector(content),
                 )
             )
-        self._sources.add(source)
+        self._sources.add(safe_source)
+        self._doc_meta[safe_source] = {
+            "source": safe_source,
+            "title": self._extract_doc_title(safe_source, text),
+            "is_builtin": is_builtin,
+            "char_count": len(text),
+            "raw_text": text,
+        }
+        if persist and not is_builtin:
+            USER_KB_DIR.mkdir(parents=True, exist_ok=True)
+            disk_name = safe_source if safe_source.lower().endswith(".md") else f"{Path(safe_source).stem}.md"
+            (USER_KB_DIR / disk_name).write_text(text, encoding="utf-8")
+            self._doc_meta[safe_source]["disk_name"] = disk_name
         self._rebuild_bm25()
         return len(pieces)
 
@@ -229,8 +273,63 @@ class HybridRAGService:
             self._bm25 = None
 
     def list_documents(self) -> list[dict[str, Any]]:
-        counts: Counter[str] = Counter(c.source for c in self._chunks)
-        return [{"source": src, "chunks": cnt} for src, cnt in sorted(counts.items())]
+        grouped: dict[str, list[KBChunk]] = {}
+        for c in self._chunks:
+            grouped.setdefault(c.source, []).append(c)
+        docs: list[dict[str, Any]] = []
+        for src in sorted(grouped.keys(), key=lambda s: (self._doc_meta.get(s, {}).get("is_builtin", True), s)):
+            chunks = grouped[src]
+            meta = self._doc_meta.get(src, {})
+            sections = list(dict.fromkeys(c.section_title for c in chunks))
+            docs.append(
+                {
+                    "source": src,
+                    "title": meta.get("title") or Path(src).stem,
+                    "chunks": len(chunks),
+                    "char_count": meta.get("char_count", sum(len(c.content) for c in chunks)),
+                    "sections": sections,
+                    "is_builtin": meta.get("is_builtin", True),
+                }
+            )
+        return docs
+
+    def get_document(self, source: str) -> dict[str, Any] | None:
+        chunks = [c for c in self._chunks if c.source == source]
+        if not chunks:
+            return None
+        meta = self._doc_meta.get(source, {})
+        return {
+            "source": source,
+            "title": meta.get("title") or Path(source).stem,
+            "is_builtin": meta.get("is_builtin", True),
+            "char_count": meta.get("char_count", sum(len(c.content) for c in chunks)),
+            "raw_text": meta.get("raw_text", "\n\n".join(c.content for c in chunks)),
+            "chunks": [
+                {
+                    "chunk_id": c.chunk_id,
+                    "section_title": c.section_title,
+                    "content": c.content,
+                    "char_count": len(c.content),
+                }
+                for c in chunks
+            ],
+        }
+
+    def delete_document(self, source: str) -> bool:
+        if source not in self._sources:
+            return False
+        meta = self._doc_meta.get(source, {})
+        if meta.get("is_builtin", True):
+            raise ValueError("内置面经文档不支持删除")
+        self._chunks = [c for c in self._chunks if c.source != source]
+        self._sources.discard(source)
+        disk_name = meta.get("disk_name") or (source if source.lower().endswith(".md") else f"{Path(source).stem}.md")
+        self._doc_meta.pop(source, None)
+        disk_path = USER_KB_DIR / disk_name
+        if disk_path.exists():
+            disk_path.unlink(missing_ok=True)
+        self._rebuild_bm25()
+        return True
 
     def search(
         self,
@@ -366,6 +465,7 @@ class HybridRAGService:
                 {"role": "user", "content": prompt},
             ],
             temperature=0.2,
+            max_tokens=700,
         )
         total_ms = int((time.perf_counter() - t0) * 1000)
         return RAGAnswerResponse(

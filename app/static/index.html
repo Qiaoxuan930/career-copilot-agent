@@ -542,10 +542,214 @@
     tr:last-child td { border-bottom: none; }
     .inline-select { height: 28px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 6px; font-size: 12px; background: var(--bg); }
 
-    /* RAG 三路对比卡片 */
+    /* RAG 三路对比卡片与知识库双栏工作台 */
     .rag-col { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-sb); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .rag-col.best { border-color: var(--ink); background: var(--bg); box-shadow: var(--shadow-sm); }
     .rag-chunk { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--bg); font-size: 12px; }
+
+    .kb-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 276px minmax(0, 1fr); overflow: hidden; }
+    .kb-aside {
+      border-right: 1px solid var(--border);
+      background: var(--bg-sb);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      transition: background 0.14s;
+    }
+    .kb-aside.dragover { background: var(--bg-subtle); outline: 1.5px dashed var(--ink); outline-offset: -4px; }
+    .kb-aside-top { padding: 12px 12px 8px; border-bottom: 1px solid var(--border); }
+    .kb-filter {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .kb-filter:focus { border-color: var(--border-strong); }
+    .kb-doc-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .kb-doc-item {
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.12s;
+      position: relative;
+    }
+    .kb-doc-item:hover { background: var(--bg-hover); }
+    .kb-doc-item.active { background: var(--bg); border-color: var(--border-strong); box-shadow: var(--shadow-xs); }
+    .kb-doc-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+      padding-right: 20px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .kb-doc-meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .kb-badge {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-sec);
+    }
+    .kb-badge.custom { background: var(--blue-bg); color: var(--blue); }
+    .kb-doc-del {
+      position: absolute;
+      top: 8px;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 5px;
+      cursor: pointer;
+      opacity: 0;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+    .kb-doc-item:hover .kb-doc-del { opacity: 1; }
+    .kb-doc-del:hover { background: var(--red-bg); color: var(--red); }
+    .kb-drop-foot {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      cursor: pointer;
+    }
+    .kb-drop-foot:hover { color: var(--text); background: var(--bg-hover); }
+
+    .kb-main { flex: 1; overflow-y: auto; padding: 20px 28px 36px; background: var(--bg); }
+    .kb-inner { max-width: 860px; margin: 0 auto; }
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .seg-btn.active { background: var(--bg); color: var(--text); box-shadow: var(--shadow-xs); }
+
+    .kb-hit-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--bg);
+      margin-bottom: 11px;
+      transition: border-color 0.12s;
+    }
+    .kb-hit-card:hover { border-color: var(--border-strong); }
+    .kb-hit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .kb-hit-src { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .kb-hit-title { font-size: 14.5px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .kb-hit-body { font-size: 13.5px; line-height: 1.7; color: var(--text-sec); }
+    .kb-hit-body mark { background: #fef08a; color: var(--text); padding: 0 2px; border-radius: 3px; }
+    .kb-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .kb-link-btn:hover { background: var(--blue-bg); }
+
+    .kb-reader-head {
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .kb-reader-title { margin: 0 0 6px; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+    .kb-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .kb-toc-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sb);
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+    .kb-toc-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .kb-section-block {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      background: var(--bg);
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .kb-section-block.flash { border-color: var(--blue); background: var(--blue-bg); }
+    .kb-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    }
   </style>
 </head>
 <body>
@@ -740,29 +944,97 @@
       <div class="view-head">
         <div class="view-head-left">
           <h2>面经知识库</h2>
+          <span class="mono-sub" id="kbDocSummary">加载中...</span>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="seg-tabs">
+            <button class="seg-btn active" id="kbTab-search" onclick="switchKBTab('search')">检索与问答</button>
+            <button class="seg-btn" id="kbTab-reader" onclick="switchKBTab('reader')">文档阅读</button>
+          </div>
+          <button class="btn btn-light btn-sm" onclick="openNoteModal()">+ 新建笔记</button>
           <input type="file" id="kbUploadFile" accept=".md,.txt,.pdf,.docx" style="display:none;" onchange="uploadKBFile()" />
-          <button class="btn btn-light btn-sm" onclick="document.getElementById('kbUploadFile').click()">上传文档</button>
+          <button class="btn btn-dark btn-sm" onclick="document.getElementById('kbUploadFile').click()">上传文档</button>
         </div>
       </div>
-      <div class="page-body">
-        <div class="container">
-          <div class="card">
-            <div class="card-title"><span>知识库检索</span><span class="mono-sub" id="kbDocSummary">加载中...</span></div>
-            <div style="display:flex;gap:8px;margin-bottom:10px;">
-              <input class="field" id="kbQuery" style="flex:1;" value="Redis SETNX 怎么防重复退款？" onkeydown="if(event.key==='Enter') compareThreeModes()" />
-              <button class="btn btn-dark" onclick="compareThreeModes()">对比检索效果</button>
-              <button class="btn btn-light" onclick="askKBWithCitations()">知识库问答</button>
+
+      <div class="kb-layout">
+        <!-- 左侧：资料目录 -->
+        <div class="kb-aside" id="kbAside">
+          <div class="kb-aside-top">
+            <input class="kb-filter" id="kbFilterInput" placeholder="筛选资料名称或章节..." oninput="renderKBDocList()" />
+          </div>
+          <div class="kb-doc-list" id="kbDocList">
+            <div class="mono-sub" style="padding:12px;">正在加载资料目录...</div>
+          </div>
+          <div class="kb-drop-foot" onclick="document.getElementById('kbUploadFile').click()">
+            支持拖入 PDF / Word / Markdown 入库
+          </div>
+        </div>
+
+        <!-- 右侧：检索与问答 / 文档阅读 -->
+        <div class="kb-main" id="kbMainScroll">
+          <div class="kb-inner">
+            <!-- 子视图 A：检索与问答 -->
+            <div id="kbSub-search">
+              <div class="card" style="padding:16px;">
+                <div style="display:flex;gap:8px;margin-bottom:10px;">
+                  <input class="field" id="kbQuery" style="flex:1;" placeholder="搜索面经考点、八股或项目问题，例如：Redis SETNX 怎么防重复退款？" value="Redis SETNX 怎么防重复退款？" onkeydown="if(event.key==='Enter') runKBSearch()" />
+                  <button class="btn btn-dark" id="kbSearchBtn" onclick="runKBSearch()">检索资料</button>
+                  <button class="btn btn-light" id="kbAskBtn" onclick="askKBWithCitations()">基于资料回答</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-light btn-sm" onclick="quickKB('Redis SETNX 怎么防重复退款？')">SETNX 幂等锁</button>
+                    <button class="btn btn-light btn-sm" onclick="quickKB('RRF 倒数排名融合公式 k=60 原理')">RRF 融合公式</button>
+                    <button class="btn btn-light btn-sm" onclick="quickKB('FastAPI 全链路 trace_id 为什么用 ContextVar')">ContextVar</button>
+                    <button class="btn btn-light btn-sm" onclick="quickKB('大模型总是胡编乱造怎么治理幻觉')">幻觉治理</button>
+                  </div>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-sec);cursor:pointer;user-select:none;">
+                    <input type="checkbox" id="kbCompareToggle" onchange="runKBSearch()" />
+                    展开三路检索对比
+                  </label>
+                </div>
+              </div>
+
+              <div id="kbAskBox"></div>
+              <div id="kbHitsMeta" class="mono-sub" style="margin:4px 0 10px;"></div>
+              <div id="kbHitsList"></div>
+              <div id="kbCompareWrap" style="display:none;margin-top:18px;">
+                <div class="mini-label" style="margin-bottom:8px;">检索策略效果对比（纯向量 vs 混合检索 vs 混合+重排）</div>
+                <div id="kbCompareGrid" class="grid-3"></div>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
-              <button class="btn btn-light btn-sm" onclick="quickKB('Redis SETNX 怎么防重复退款？')">SETNX 幂等锁</button>
-              <button class="btn btn-light btn-sm" onclick="quickKB('RRF 倒数排名融合公式 k=60 原理')">RRF k=60</button>
-              <button class="btn btn-light btn-sm" onclick="quickKB('FastAPI 全链路 trace_id 为什么用 ContextVar')">ContextVar</button>
-              <button class="btn btn-light btn-sm" onclick="quickKB('大模型总是胡编乱造怎么治理幻觉')">幻觉治理</button>
+
+            <!-- 子视图 B：文档阅读器 -->
+            <div id="kbSub-reader" style="display:none;">
+              <div id="kbReaderContent">
+                <div class="card" style="color:var(--text-muted);font-size:13.5px;text-align:center;padding:36px;">
+                  请在左侧目录选择一篇面经或笔记进行阅读。
+                </div>
+              </div>
             </div>
-            <div id="kbAskBox"></div>
-            <div id="kbCompareGrid" class="grid-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 新建笔记弹窗 -->
+      <div class="modal-backdrop" id="kbNoteModal" onclick="if(event.target===this) closeNoteModal()">
+        <div class="modal-card">
+          <div class="card-title" style="margin-bottom:14px;">
+            <span>新建面经笔记</span>
+            <button class="btn btn-light btn-sm" onclick="closeNoteModal()">关闭</button>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div class="mini-label">笔记标题（自动存为 Markdown 并立即建立检索索引）</div>
+            <input class="field" id="kbNoteTitle" placeholder="例如：字节跳动大模型一面复盘" />
+          </div>
+          <div style="margin-bottom:14px;">
+            <div class="mini-label">正文内容（支持 ## 二级标题自动分段）</div>
+            <textarea class="field" id="kbNoteBody" style="min-height:220px;" placeholder="## 一面手撕与八股&#10;- 问题 1：...&#10;- 我的复盘：..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-light" onclick="closeNoteModal()">取消</button>
+            <button class="btn btn-dark" id="kbNoteSaveBtn" onclick="saveKBNote()">保存并入库</button>
           </div>
         </div>
       </div>
@@ -831,7 +1103,7 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById('view-' + name).classList.add('active');
       document.getElementById('nav-' + name).classList.add('active');
-      if (name === 'kb') { loadKBDocs(); compareThreeModes(); }
+      if (name === 'kb') { initKBView(); }
       if (name === 'apps') loadApps();
     }
 
@@ -1284,74 +1556,364 @@
       }
     }
 
-    /* ===== Hybrid RAG 三路消融同屏对比 ===== */
+    /* ===== 面经知识库（目录阅读 + 检索高亮 + 笔记入库 + 可选三路对比） ===== */
+    let kbDocsCache = [];
+    let kbHitsCache = [];
+    let kbCompareCache = [];
+    let activeKBSource = null;
+    let activeKBDocData = null;
+    let kbReaderMode = 'article';
+    let kbInitialized = false;
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function switchKBTab(tab) {
+      document.getElementById('kbTab-search').classList.toggle('active', tab === 'search');
+      document.getElementById('kbTab-reader').classList.toggle('active', tab === 'reader');
+      document.getElementById('kbSub-search').style.display = tab === 'search' ? 'block' : 'none';
+      document.getElementById('kbSub-reader').style.display = tab === 'reader' ? 'block' : 'none';
+      if (tab === 'reader' && !activeKBSource && kbDocsCache.length) {
+        openKBDoc(kbDocsCache[0].source);
+      }
+    }
+
+    async function initKBView() {
+      await loadKBDocs();
+      if (!kbInitialized) {
+        kbInitialized = true;
+        runKBSearch();
+      }
+    }
+
+    const kbAsideEl = document.getElementById('kbAside');
+    kbAsideEl.addEventListener('dragover', e => { e.preventDefault(); kbAsideEl.classList.add('dragover'); });
+    kbAsideEl.addEventListener('dragleave', () => kbAsideEl.classList.remove('dragover'));
+    kbAsideEl.addEventListener('drop', e => {
+      e.preventDefault(); kbAsideEl.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        document.getElementById('kbUploadFile').files = e.dataTransfer.files;
+        uploadKBFile();
+      }
+    });
+
     async function loadKBDocs() {
       const list = await (await fetch('/api/v1/kb/documents')).json();
+      kbDocsCache = list;
       const totalChunks = list.reduce((s, d) => s + d.chunks, 0);
-      document.getElementById('kbDocSummary').textContent = `已索引 ${list.length} 篇文档 · ${totalChunks} chunks`;
+      document.getElementById('kbDocSummary').textContent = `${list.length} 篇资料 · ${totalChunks} 个片段`;
+      renderKBDocList();
+    }
+
+    function renderKBDocList() {
+      const kw = (document.getElementById('kbFilterInput')?.value || '').trim().toLowerCase();
+      const filtered = kbDocsCache.filter(d =>
+        !kw ||
+        d.title.toLowerCase().includes(kw) ||
+        d.source.toLowerCase().includes(kw) ||
+        (d.sections || []).some(sec => sec.toLowerCase().includes(kw))
+      );
+      const el = document.getElementById('kbDocList');
+      if (!filtered.length) {
+        el.innerHTML = '<div class="mono-sub" style="padding:14px 8px;text-align:center;">未找到匹配的资料</div>';
+        return;
+      }
+      el.innerHTML = filtered.map(d => {
+        const idx = kbDocsCache.indexOf(d);
+        const isActive = activeKBSource === d.source;
+        const delBtn = d.is_builtin ? '' : `<button class="kb-doc-del" title="删除笔记" onclick="event.stopPropagation();deleteKBDocByIdx(${idx})">×</button>`;
+        return `
+          <div class="kb-doc-item ${isActive ? 'active' : ''}" onclick="openKBDocByIdx(${idx})">
+            <div class="kb-doc-title">${escHtml(d.title)}</div>
+            <div class="kb-doc-meta">
+              <span class="kb-badge ${d.is_builtin ? '' : 'custom'}">${d.is_builtin ? '内置' : '我的'}</span>
+              <span>${d.chunks} 段</span>
+              <span>${Math.max(1, Math.round((d.char_count || 0) / 100) / 10)}k 字</span>
+            </div>
+            ${delBtn}
+          </div>`;
+      }).join('');
+    }
+
+    function openKBDocByIdx(idx) {
+      const d = kbDocsCache[idx];
+      if (d) openKBDoc(d.source);
+    }
+
+    function deleteKBDocByIdx(idx) {
+      const d = kbDocsCache[idx];
+      if (d) deleteKBDoc(d.source);
+    }
+
+    function openKBHit(idx) {
+      const c = kbHitsCache[idx];
+      if (c) openKBDoc(c.source, c.section_title);
+    }
+
+    function openKBCompareHit(idx) {
+      const c = kbCompareCache[idx];
+      if (c) openKBDoc(c.source, c.section_title);
+    }
+
+    async function openKBDoc(source, highlightSection = null) {
+      const res = await fetch(`/api/v1/kb/documents/${encodeURIComponent(source)}`);
+      if (!res.ok) return;
+      activeKBSource = source;
+      activeKBDocData = await res.json();
+      renderKBDocList();
+      switchKBTab('reader');
+      renderKBReader(highlightSection);
+    }
+
+    function setKBReaderMode(mode) {
+      kbReaderMode = mode;
+      renderKBReader();
+    }
+
+    function renderKBReader(highlightSection = null) {
+      const doc = activeKBDocData;
+      if (!doc) return;
+      const tocHtml = doc.chunks.map((c, i) =>
+        `<button class="kb-toc-chip" onclick="scrollToKBChunk(${i})">${escHtml(c.section_title)}</button>`
+      ).join('');
+
+      let bodyHtml = '';
+      if (kbReaderMode === 'article') {
+        bodyHtml = doc.chunks.map((c, i) => {
+          const cleanBody = c.content.replace(/^【[^】]+】\s*\n?/, '');
+          return `
+            <div class="kb-section-block" id="kb-chunk-${i}" data-sec="${escHtml(c.section_title)}">
+              <div class="kb-section-head">
+                <strong style="font-size:15px;">${escHtml(c.section_title)}</strong>
+                <span class="mono-sub">${c.char_count} 字</span>
+              </div>
+              <div class="md-body">${renderMd(cleanBody)}</div>
+            </div>`;
+        }).join('');
+      } else {
+        bodyHtml = doc.chunks.map((c, i) => `
+          <div class="kb-section-block" id="kb-chunk-${i}" data-sec="${escHtml(c.section_title)}">
+            <div class="kb-section-head">
+              <div><span class="tag">${escHtml(c.chunk_id)}</span> <strong style="margin-left:6px;font-size:13.5px;">${escHtml(c.section_title)}</strong></div>
+              <span class="mono-sub">${c.char_count} 字符</span>
+            </div>
+            <div style="font-size:13px;line-height:1.65;color:var(--text-sec);white-space:pre-wrap;">${escHtml(c.content)}</div>
+          </div>`).join('');
+      }
+
+      document.getElementById('kbReaderContent').innerHTML = `
+        <div class="kb-reader-head">
+          <div>
+            <h3 class="kb-reader-title">${escHtml(doc.title)}</h3>
+            <div class="mono-sub">${escHtml(doc.source)} · ${doc.chunks.length} 个章节片段 · ${doc.char_count} 字</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+            <div class="seg-tabs">
+              <button class="seg-btn ${kbReaderMode === 'article' ? 'active' : ''}" onclick="setKBReaderMode('article')">阅读视图</button>
+              <button class="seg-btn ${kbReaderMode === 'chunks' ? 'active' : ''}" onclick="setKBReaderMode('chunks')">分段视图</button>
+            </div>
+            <button class="btn btn-light btn-sm" onclick="askAboutDoc()">围绕这篇提问</button>
+          </div>
+        </div>
+        <div class="kb-toc">${tocHtml}</div>
+        ${bodyHtml}`;
+
+      if (highlightSection) {
+        const idx = doc.chunks.findIndex(c => c.section_title === highlightSection);
+        if (idx >= 0) scrollToKBChunk(idx);
+      } else {
+        document.getElementById('kbMainScroll').scrollTop = 0;
+      }
+    }
+
+    function scrollToKBChunk(idx) {
+      const el = document.getElementById(`kb-chunk-${idx}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1600);
+    }
+
+    function askAboutDoc() {
+      if (!activeKBDocData) return;
+      switchKBTab('search');
+      document.getElementById('kbQuery').value = `总结《${activeKBDocData.title}》里最容易被面试官追问的 3 个核心考点`;
+      askKBWithCitations();
+    }
+
+    async function deleteKBDoc(source) {
+      if (!confirm(`确定删除笔记「${source}」吗？`)) return;
+      const res = await fetch(`/api/v1/kb/documents/${encodeURIComponent(source)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json();
+        return alert(err.detail || '删除失败');
+      }
+      if (activeKBSource === source) {
+        activeKBSource = null;
+        activeKBDocData = null;
+        switchKBTab('search');
+      }
+      await loadKBDocs();
+      runKBSearch();
     }
 
     async function uploadKBFile() {
-      const f = document.getElementById('kbUploadFile').files[0];
+      const input = document.getElementById('kbUploadFile');
+      const f = input.files[0];
       if (!f) return;
       const fd = new FormData();
       fd.append('file', f);
-      await fetch('/api/v1/kb/documents/upload', { method: 'POST', body: fd });
+      const res = await fetch('/api/v1/kb/documents/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      input.value = '';
+      if (!res.ok) return alert(data.detail || '上传失败');
       await loadKBDocs();
-      compareThreeModes();
+      openKBDoc(data.source);
+    }
+
+    function openNoteModal() {
+      document.getElementById('kbNoteTitle').value = '';
+      document.getElementById('kbNoteBody').value = '';
+      document.getElementById('kbNoteModal').classList.add('open');
+      document.getElementById('kbNoteTitle').focus();
+    }
+
+    function closeNoteModal() {
+      document.getElementById('kbNoteModal').classList.remove('open');
+    }
+
+    async function saveKBNote() {
+      const title = document.getElementById('kbNoteTitle').value.trim();
+      const body = document.getElementById('kbNoteBody').value.trim();
+      if (!title) return alert('请填写笔记标题');
+      if (body.length < 20) return alert('笔记正文至少输入 20 个字');
+      const btn = document.getElementById('kbNoteSaveBtn');
+      btn.disabled = true; btn.textContent = '保存中...';
+      const content = body.startsWith('# ') ? body : `# ${title}\n\n${body}`;
+      const res = await fetch('/api/v1/kb/documents/text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: `${title}.md`, content })
+      });
+      const data = await res.json();
+      btn.disabled = false; btn.textContent = '保存并入库';
+      if (!res.ok) return alert(data.detail || '保存失败');
+      closeNoteModal();
+      await loadKBDocs();
+      openKBDoc(data.source);
     }
 
     function quickKB(q) {
+      switchKBTab('search');
       document.getElementById('kbQuery').value = q;
-      compareThreeModes();
+      runKBSearch();
     }
 
-    async function compareThreeModes() {
+    function highlightTerms(htmlText, query) {
+      const terms = query.split(/[\s，。？?!！、/]+/).filter(t => t.length >= 2).slice(0, 6);
+      if (!terms.length) return htmlText;
+      const pattern = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+      return htmlText.split(/(<[^>]+>)/g).map(part => (part.startsWith('<') ? part : part.replace(pattern, '<mark>$1</mark>'))).join('');
+    }
+
+    async function runKBSearch() {
       const q = document.getElementById('kbQuery').value.trim();
       if (!q) return;
-      document.getElementById('kbAskBox').innerHTML = '';
-      const modes = [
-        { key: 'dense', label: '纯向量检索', best: false },
-        { key: 'hybrid', label: '混合检索 (BM25 + 向量)', best: false },
-        { key: 'hybrid_rerank', label: '混合检索 + 重排', best: true }
-      ];
-      const results = await Promise.all(modes.map(m =>
-        fetch('/api/v1/kb/search', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: q, top_k: 3, mode: m.key })
-        }).then(r => r.json())
-      ));
-      document.getElementById('kbCompareGrid').innerHTML = results.map((res, idx) => `
-        <div class="rag-col ${modes[idx].best ? 'best' : ''}">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:12.5px;">${modes[idx].label}</strong>
-            <span class="mono-sub">${res.latency_ms}ms</span>
-          </div>
-          ${res.chunks.map(c => `
-            <div class="rag-chunk">
-              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                <span class="tag ${c.rank === 1 ? 'ok' : ''}">Top-${c.rank}</span>
-                <span class="mono-sub">score=${c.score}</span>
+      const docTitleMap = Object.fromEntries(kbDocsCache.map(d => [d.source, d.title]));
+      const res = await (await fetch('/api/v1/kb/search', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q, top_k: 5, mode: 'hybrid_rerank' })
+      })).json();
+
+      kbHitsCache = res.chunks || [];
+      document.getElementById('kbHitsMeta').textContent = `找到 ${kbHitsCache.length} 条最相关片段 · 耗时 ${res.latency_ms}ms`;
+      document.getElementById('kbHitsList').innerHTML = kbHitsCache.map((c, idx) => {
+        const cleanBody = c.content.replace(/^【[^】]+】\s*\n?/, '');
+        const docTitle = docTitleMap[c.source] || c.source;
+        return `
+          <div class="kb-hit-card">
+            <div class="kb-hit-top">
+              <div class="kb-hit-src">
+                <span class="tag ${c.rank === 1 ? 'ok' : ''}">#${c.rank}</span>
+                <span>${escHtml(docTitle)}</span>
+                <span class="mono-sub">相关度 ${c.score}</span>
               </div>
-              <div style="font-weight:600;margin-bottom:4px;color:var(--text);">${c.section_title}</div>
-              <div style="color:var(--text-muted);line-height:1.45;">${c.content.slice(0, 95)}…</div>
-            </div>`).join('')}
-        </div>`).join('');
+              <button class="kb-link-btn" onclick="openKBHit(${idx})">查看原文 →</button>
+            </div>
+            <div class="kb-hit-title">${escHtml(c.section_title)}</div>
+            <div class="kb-hit-body md-body">${highlightTerms(renderMd(cleanBody), q)}</div>
+          </div>`;
+      }).join('') || '<div class="card mono-sub">未检索到相关片段，可以尝试换个关键词或上传新的面经资料。</div>';
+
+      const showCompare = document.getElementById('kbCompareToggle').checked;
+      document.getElementById('kbCompareWrap').style.display = showCompare ? 'block' : 'none';
+      if (showCompare) {
+        const modes = [
+          { key: 'dense', label: '纯向量检索', best: false },
+          { key: 'hybrid', label: '混合检索 (BM25 + 向量)', best: false },
+          { key: 'hybrid_rerank', label: '混合检索 + 重排', best: true }
+        ];
+        const results = await Promise.all(modes.map(m =>
+          fetch('/api/v1/kb/search', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: q, top_k: 3, mode: m.key })
+          }).then(r => r.json())
+        ));
+        kbCompareCache = [];
+        document.getElementById('kbCompareGrid').innerHTML = results.map((r, idx) => `
+          <div class="rag-col ${modes[idx].best ? 'best' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12.5px;">${modes[idx].label}</strong>
+              <span class="mono-sub">${r.latency_ms}ms</span>
+            </div>
+            ${r.chunks.map(c => {
+              const cIdx = kbCompareCache.push(c) - 1;
+              return `
+              <div class="rag-chunk" style="cursor:pointer;" onclick="openKBCompareHit(${cIdx})">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <span class="tag ${c.rank === 1 ? 'ok' : ''}">Top-${c.rank}</span>
+                  <span class="mono-sub">${c.score}</span>
+                </div>
+                <div style="font-weight:600;margin-bottom:3px;color:var(--text);">${escHtml(c.section_title)}</div>
+                <div style="color:var(--text-muted);line-height:1.45;">${escHtml(c.content.replace(/^【[^】]+】\s*\n?/, '').slice(0, 88))}…</div>
+              </div>`;
+            }).join('')}
+          </div>`).join('');
+      }
     }
 
     async function askKBWithCitations() {
       const q = document.getElementById('kbQuery').value.trim();
       if (!q) return;
-      document.getElementById('kbAskBox').innerHTML = '<div class="card mono-sub">正在通过 Hybrid RAG + Rerank 生成带引用回答...</div>';
-      const data = await (await fetch('/api/v1/kb/ask', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q, top_k: 4, mode: 'hybrid_rerank' })
-      })).json();
-      document.getElementById('kbAskBox').innerHTML = `
-        <div class="card" style="background:var(--bg-sb);">
-          <div class="card-title"><span>Hybrid RAG 引用溯源答复</span><span class="mono-sub">检索 ${data.retrieval_latency_ms}ms</span></div>
-          <div class="md-body">${renderMd(data.answer)}</div>
-        </div>`;
+      const btn = document.getElementById('kbAskBtn');
+      btn.disabled = true; btn.textContent = '整理回答中...';
+      document.getElementById('kbAskBox').innerHTML = '<div class="card mono-sub">正在检索知识库并整理带出处的回答...</div>';
+      try {
+        const data = await (await fetch('/api/v1/kb/ask', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, top_k: 4, mode: 'hybrid_rerank' })
+        })).json();
+        const uid = 'kbask_' + Date.now();
+        const citeChips = (data.citations || []).map((c, idx) => {
+          const key = `${uid}_c_${idx}`;
+          lastCitationsMap[key] = c;
+          return `<button class="cite-chip" onclick="toggleCitePreview('cp-${uid}','${key}')">[${c.rank}] ${escHtml(c.section_title)}</button>`;
+        }).join('');
+        document.getElementById('kbAskBox').innerHTML = `
+          <div class="card" style="background:var(--bg-sb);">
+            <div class="card-title">
+              <span>知识库回答</span>
+              <span class="mono-sub">检索 ${data.retrieval_latency_ms}ms · 总耗时 ${(data.total_latency_ms / 1000).toFixed(1)}s</span>
+            </div>
+            <div class="md-body">${renderMd(data.answer)}</div>
+            ${citeChips ? `<div class="cite-cards" style="margin-top:12px;">${citeChips}</div><div class="cite-preview" id="cp-${uid}" style="display:none;"></div>` : ''}
+          </div>`;
+      } catch (e) {
+        document.getElementById('kbAskBox').innerHTML = `<div class="card" style="color:var(--red);">回答生成失败：${e}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = '基于资料回答';
+      }
     }
 
     /* ===== 投递漏斗 ===== */

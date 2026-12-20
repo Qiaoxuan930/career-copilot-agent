@@ -9,4 +9,5 @@ __pycache__/
 *.sqlite3
 logs/
 data/vector_store/
+data/kb_user/
 CODE_STUDY_MAP.md
