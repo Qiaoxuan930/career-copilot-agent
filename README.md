@@ -113,7 +113,7 @@ flowchart TB
 
 ### 1. 本地零配置启动
 ```bash
-git clone https://github.com/<your-username>/career-copilot-agent.git
+git clone https://github.com/Qiaoxuan930/career-copilot-agent.git
 cd career-copilot-agent
 
 python -m venv .venv
